@@ -159,7 +159,7 @@ function WhyChooseUs({ onNavigate }) {
         
         <div className="row g-4 mt-2">
           {features.map((feature, index) => (
-            <div key={index} className="col-lg-3 col-md-6">
+            <div key={index} className="col-lg-3 col-md-6 col-6">
               <div 
                 ref={(node) => { cardRefs.current[index] = node; }}
                 className="card h-100 border-0 position-relative overflow-hidden feature-card-reveal"
@@ -183,13 +183,13 @@ function WhyChooseUs({ onNavigate }) {
                   e.currentTarget.style.borderColor = 'rgba(8, 61, 119, 0.5)';
                 }}
               >
-                <div className="card-body text-center p-4 position-relative" style={{ zIndex: 1 }}>
+                <div className="card-body text-center p-3 p-md-4 position-relative" style={{ zIndex: 1 }}>
                   {/* Icon Container */}
                   <div 
                     className="d-inline-flex align-items-center justify-content-center mb-3 position-relative"
                     style={{
-                      width: '60px',
-                      height: '60px',
+                      width: 'clamp(40px, 10vw, 60px)',
+                      height: 'clamp(40px, 10vw, 60px)',
                       background: 'white',
                       borderRadius: '15px',
                       boxShadow: '0 8px 25px rgba(255, 255, 255, 0.3)',
@@ -204,7 +204,7 @@ function WhyChooseUs({ onNavigate }) {
                   >
                     <div 
                       style={{
-                        fontSize: '1.6rem',
+                        fontSize: 'clamp(1rem, 4vw, 1.6rem)',
                         color: '#276eb9',
                         display: 'flex',
                         alignItems: 'center',
@@ -215,8 +215,8 @@ function WhyChooseUs({ onNavigate }) {
                     </div>
                   </div>
                   
-                  <h5 className="card-title fw-bold mb-3" style={{
-                    fontSize: '1.25rem',
+                  <h5 className="card-title fw-bold mb-2 mb-md-3" style={{
+                    fontSize: 'clamp(0.85rem, 3vw, 1.25rem)',
                     color: 'white',
                     fontFamily: '"Poppins", sans-serif',
                     letterSpacing: '-0.01em'
@@ -225,7 +225,7 @@ function WhyChooseUs({ onNavigate }) {
                   </h5>
                   
                   <p className="card-text mb-0" style={{
-                    fontSize: '0.9rem',
+                    fontSize: 'clamp(0.7rem, 2vw, 0.9rem)',
                     lineHeight: '1.7',
                     fontFamily: '"Inter", sans-serif',
                     color: 'white',

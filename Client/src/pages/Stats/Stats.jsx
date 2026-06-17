@@ -74,7 +74,7 @@ function Stats() {
   return (
     <section
       ref={sectionRef}
-      className="py-5"
+      className="py-3 py-md-5"
       style={{
         background: "#276eb9",
         borderTop: "1px solid #dee2e6",
@@ -84,15 +84,15 @@ function Stats() {
       <div className="container">
         <div className="row text-center">
           {stats.map((stat, index) => (
-            <div key={index} className="col-lg-3 col-md-6 col-6 mb-4 mb-lg-0">
+            <div key={index} className="col-3 col-md-3 col-lg-3 px-1 mb-3 mb-lg-0">
               <div className="stat-item">
                 <h2
                   className="stat-number"
                   style={{
-                    fontSize: "clamp(2.5rem, 5vw, 4rem)",
+                    fontSize: "clamp(1.1rem, 4vw, 4rem)",
                     fontWeight: "700",
                     color: "#f2f2f2ff",
-                    marginBottom: "0.5rem",
+                    marginBottom: "0.2rem",
                     fontFamily: '"Poppins", "Segoe UI", system-ui, sans-serif',
                     letterSpacing: "-0.02em",
                   }}
@@ -103,11 +103,12 @@ function Stats() {
                 <p
                   className="stat-label"
                   style={{
-                    fontSize: "clamp(0.9rem, 2vw, 1.1rem)",
+                    fontSize: "clamp(0.55rem, 1.5vw, 1.1rem)",
                     color: "#f8fafbff",
                     margin: 0,
                     fontFamily: '"Inter", "Segoe UI", system-ui, sans-serif',
                     fontWeight: "500",
+                    lineHeight: "1.2",
                   }}
                 >
                   {stat.label}

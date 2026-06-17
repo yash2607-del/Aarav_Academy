@@ -96,28 +96,26 @@ const Navbar = ({ onNavigate, currentView }) => {
           .navbar-container-mobile {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             width: 100%;
-            gap: 6px;
-            padding: 0 8px;
+            padding: 0 10px;
           }
           .navbar-toggler {
-            order: 1;
-            margin: 0 !important;
+            order: 2;
+            margin: 0 0 0 auto !important;
             border: 2px solid #276eb9;
             padding: 0.3rem 0.5rem;
             flex-shrink: 0;
           }
           .navbar-brand {
-            order: 2;
+            order: 1;
             margin: 0 !important;
-            flex: 1;
             display: flex !important;
             align-items: center;
             min-width: 0;
-            padding-right: 8px;
           }
           .navbar-brand img {
-            height: 45px !important;
+            height: 40px !important;
             margin-right: 6px !important;
             flex-shrink: 0;
           }
@@ -126,7 +124,6 @@ const Navbar = ({ onNavigate, currentView }) => {
             flex-direction: column;
             align-items: flex-start;
             min-width: 0;
-            flex: 1;
           }
           .logo-text span {
             overflow: hidden;
@@ -135,12 +132,13 @@ const Navbar = ({ onNavigate, currentView }) => {
             max-width: 100%;
           }
           .logo-text span:nth-child(1) {
-            font-size: 1rem !important;
+            font-size: 1.05rem !important;
             line-height: 1.2 !important;
           }
           .logo-text span:nth-child(2) {
             font-size: 0.65rem !important;
             line-height: 1.1 !important;
+            letter-spacing: 0.1px !important;
           }
           .logo-text span:nth-child(3) {
             font-size: 0.6rem !important;

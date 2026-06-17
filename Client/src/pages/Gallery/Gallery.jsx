@@ -25,7 +25,7 @@ const Gallery = () => {
 
         <div className="row g-4">
           {galleryItems.map((item) => (
-            <div key={item.id} className="col-lg-3 col-md-6 col-sm-6">
+            <div key={item.id} className="col-lg-3 col-md-6 col-6">
               <div 
                 className="gallery-card"
                 style={{

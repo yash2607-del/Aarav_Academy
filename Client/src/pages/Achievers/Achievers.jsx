@@ -362,8 +362,8 @@ const Achievers = () => {
               <div 
                 key={`${achiever._id || achiever.id || index}-${index}`}
                 style={{
-                  minWidth: '340px',
-                  maxWidth: '340px'
+                  minWidth: 'min(340px, 85vw)',
+                  maxWidth: 'min(340px, 85vw)'
                 }}
               >
                 <div 

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { FaBook, FaUsers, FaLightbulb, FaChartLine, FaTrophy, FaHeart, FaUserGraduate, FaRocket, FaArrowLeft } from 'react-icons/fa';
 import arvind from '../../assets/founder/arvind.jpeg';
 import reena from '../../assets/founder/reena.jpeg';
@@ -61,39 +61,38 @@ function AboutPage({ onBackToHome }) {
   return (
     <div style={{ paddingTop: '100px', minHeight: '100vh', background: '#ffffff' }}>
       {/* Back Arrow Button */}
-      <button
-        onClick={onBackToHome}
-        style={{
-          position: 'absolute',
-          top: '120px',
-          left: '30px',
-          width: '50px',
-          height: '50px',
-          borderRadius: '50%',
-          background: '#276eb9',
-          border: 'none',
-          color: 'white',
-          fontSize: '1.5rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          boxShadow: '0 4px 15px rgba(39, 110, 185, 0.3)',
-          transition: 'all 0.3s ease',
-          zIndex: 1000
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'scale(1.1)';
-          e.currentTarget.style.boxShadow = '0 6px 20px rgba(39, 110, 185, 0.5)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'scale(1)';
-          e.currentTarget.style.boxShadow = '0 4px 15px rgba(39, 110, 185, 0.3)';
-        }}
-        title="Back to Home"
-      >
-        <FaArrowLeft />
-      </button>
+      <div className="container" style={{ paddingTop: '20px', paddingBottom: '10px' }}>
+        <button
+          onClick={onBackToHome}
+          style={{
+            width: '45px',
+            height: '45px',
+            borderRadius: '50%',
+            background: '#276eb9',
+            border: 'none',
+            color: 'white',
+            fontSize: '1.2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 15px rgba(39, 110, 185, 0.3)',
+            transition: 'all 0.3s ease',
+            zIndex: 1000
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.1)';
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(39, 110, 185, 0.5)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = '0 4px 15px rgba(39, 110, 185, 0.3)';
+          }}
+          title="Back to Home"
+        >
+          <FaArrowLeft />
+        </button>
+      </div>
       <div className="container py-4">
 
         {/* Founder Introduction Section */}
@@ -128,7 +127,7 @@ function AboutPage({ onBackToHome }) {
           <div className="col-lg-7">
             <div className="row g-4">
               {teamMembers.map((member) => (
-                <div key={member.id} className="col-md-6">
+                <div key={member.id} className="col-md-6 col-6">
                   <div
                     style={{
                       position: 'relative',
@@ -139,8 +138,8 @@ function AboutPage({ onBackToHome }) {
                     <div
                       style={{
                         position: 'relative',
-                        width: '300px',
-                        height: '300px',
+                        width: 'clamp(140px, 40vw, 300px)',
+                        height: 'clamp(140px, 40vw, 300px)',
                         background: '#276eb9',
                         borderRadius: '50%',
                         display: 'flex',
@@ -153,18 +152,18 @@ function AboutPage({ onBackToHome }) {
                         src={member.image}
                         alt={member.name}
                         style={{
-                          width: '270px',
-                          height: '270px',
+                          width: 'clamp(120px, 36vw, 270px)',
+                          height: 'clamp(120px, 36vw, 270px)',
                           objectFit: 'cover',
                           borderRadius: '50%',
                           border: '8px solid white'
                         }}
                       />
                       {/* Decorative elements (use explicit emoji to avoid encoding issues) */}
-                      <div style={{ position: 'absolute', top: '5px', right: '15px', fontSize: '1.5rem' }}>✔️</div>
-                      <div style={{ position: 'absolute', bottom: '20px', left: '5px', fontSize: '1.5rem' }}>✨</div>
-                      <div style={{ position: 'absolute', top: '50px', right: '-5px', fontSize: '1.5rem' }}>🌟</div>
-                      <div style={{ position: 'absolute', bottom: '60px', right: '-10px', fontSize: '1.5rem' }}>✅</div>
+                      <div style={{ position: 'absolute', top: '2%', right: '5%', fontSize: 'clamp(1rem, 3vw, 1.5rem)' }}>✔️</div>
+                      <div style={{ position: 'absolute', bottom: '6%', left: '2%', fontSize: 'clamp(1rem, 3vw, 1.5rem)' }}>✨</div>
+                      <div style={{ position: 'absolute', top: '16%', right: '-2%', fontSize: 'clamp(1rem, 3vw, 1.5rem)' }}>🌟</div>
+                      <div style={{ position: 'absolute', bottom: '20%', right: '-3%', fontSize: 'clamp(1rem, 3vw, 1.5rem)' }}>✅</div>
                     </div>
                   </div>
                   <div className="text-center mt-3">
@@ -173,7 +172,7 @@ function AboutPage({ onBackToHome }) {
                       style={{
                         color: '#276eb9',
                         fontFamily: '"Poppins", sans-serif',
-                        fontSize: '1.3rem'
+                        fontSize: 'clamp(1rem, 3.5vw, 1.3rem)'
                       }}
                     >
                       {member.name}
@@ -300,12 +299,12 @@ function AboutPage({ onBackToHome }) {
             Our Mission
           </h1>
           <div className="row g-4">
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -322,8 +321,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -339,7 +338,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Student-Centric Learning
@@ -347,8 +346,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -357,12 +356,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -379,8 +378,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -396,7 +395,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Personalized Guidance
@@ -404,8 +403,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -414,12 +413,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -436,8 +435,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -453,7 +452,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Unlock True Potential
@@ -461,8 +460,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -471,12 +470,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -493,8 +492,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -510,7 +509,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Regular Assessment
@@ -518,8 +517,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -545,12 +544,12 @@ function AboutPage({ onBackToHome }) {
             Our Vision
           </h1>
           <div className="row g-4">
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -567,8 +566,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -584,7 +583,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Academic Excellence
@@ -592,8 +591,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -602,12 +601,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -624,8 +623,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -641,7 +640,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Supportive Ecosystem
@@ -649,8 +648,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -659,12 +658,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -681,8 +680,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -698,7 +697,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Innovation Mindsets
@@ -706,8 +705,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}
@@ -716,12 +715,12 @@ function AboutPage({ onBackToHome }) {
                 </p>
               </div>
             </div>
-            <div className="col-md-6 col-lg-3">
+            <div className="col-md-6 col-lg-3 col-6">
               <div
                 style={{
                   background: 'white',
                   borderRadius: '20px',
-                  padding: '2rem',
+                  padding: 'clamp(1rem, 3vw, 2rem)',
                   boxShadow: '0 8px 20px rgba(0, 0, 0, 0.08)',
                   height: '100%',
                   border: '1px solid #e5e7eb',
@@ -738,8 +737,8 @@ function AboutPage({ onBackToHome }) {
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: 'clamp(40px, 10vw, 60px)',
+                    height: 'clamp(40px, 10vw, 60px)',
                     background: iconBgColor,
                     borderRadius: '12px',
                     display: 'flex',
@@ -755,7 +754,7 @@ function AboutPage({ onBackToHome }) {
                   style={{
                     color: '#1a2332',
                     fontFamily: '"Poppins", sans-serif',
-                    fontSize: '1.15rem'
+                    fontSize: 'clamp(0.85rem, 3vw, 1.15rem)'
                   }}
                 >
                   Future Ready
@@ -763,8 +762,8 @@ function AboutPage({ onBackToHome }) {
                 <p
                   style={{
                     color: '#6b7280',
-                    fontSize: '0.95rem',
-                    lineHeight: '1.7',
+                    fontSize: 'clamp(0.75rem, 2.5vw, 0.95rem)',
+                    lineHeight: '1.5',
                     margin: 0,
                     fontFamily: '"Inter", sans-serif'
                   }}

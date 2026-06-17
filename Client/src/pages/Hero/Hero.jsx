@@ -35,7 +35,7 @@ function Hero({ onNavigate }) {
       className="hero-section position-relative overflow-hidden" 
       id="home" 
       style={{ 
-        paddingTop: '12px',
+        paddingTop: '100px',
         width: '100%'
       }}
     >
@@ -46,6 +46,11 @@ function Hero({ onNavigate }) {
           height: auto;
           overflow: hidden;
           background: #fff;
+        }
+        .hero-image {
+          width: 100%;
+          height: auto;
+          display: block;
         }
         @media (max-width: 991.98px) {
           .hero-section {
@@ -59,6 +64,87 @@ function Hero({ onNavigate }) {
             font-size: 0.9rem !important;
           }
         }
+        .slide-indicators-container {
+          position: absolute;
+          bottom: 30px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 10px;
+          z-index: 10;
+        }
+        .carousel-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(255, 255, 255, 0.6);
+          backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
+          border: 1px solid rgba(255, 255, 255, 0.4);
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          z-index: 10;
+          transition: all 0.3s ease;
+        }
+        .carousel-arrow:hover {
+          background: rgba(255, 255, 255, 0.9);
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        .carousel-arrow-left {
+          left: 15px;
+        }
+        .carousel-arrow-right {
+          right: 15px;
+        }
+        @media (max-width: 767.98px) {
+          .hero-section {
+            padding: 0px !important;
+            padding-top: 85px !important;
+            padding-bottom: 30px !important;
+          }
+          .slide-indicators-container {
+            bottom: 5px !important;
+          }
+          .hero-mobile-full {
+            padding: 0 !important;
+            max-width: 100% !important;
+          }
+          .hero-carousel-container {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            overflow: hidden !important;
+            height: 200px !important;
+            background: #fff;
+          }
+          .hero-slide-wrapper {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+          }
+          .hero-image {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: fill !important;
+            display: block;
+          }
+          .carousel-arrow {
+            width: 30px !important;
+            height: 30px !important;
+          }
+          .carousel-arrow-left {
+            left: 5px !important;
+          }
+          .carousel-arrow-right {
+            right: 5px !important;
+          }
+        }
       `}</style>
       <div className="container-fluid px-0">
         <div className="row g-0">
@@ -66,6 +152,7 @@ function Hero({ onNavigate }) {
             <div className="hero-carousel-container">
               {slides.map((slide, index) => (
                 <div
+                  className="hero-slide-wrapper"
                   key={slide.id}
                   style={{
                       position: index === 0 ? 'relative' : 'absolute',
@@ -81,11 +168,7 @@ function Hero({ onNavigate }) {
                   <img 
                     src={slide.image}
                     alt={slide.alt}
-                    style={{
-                      width: '100%',
-                      height: 'auto',
-                      display: 'block'
-                    }}
+                    className="hero-image"
                   />
                 </div>
               ))}
@@ -96,65 +179,21 @@ function Hero({ onNavigate }) {
 
       {/* Navigation Arrows */}
       <button
-        className="carousel-arrow"
+        className="carousel-arrow carousel-arrow-left"
         onClick={prevSlide}
-        style={{
-          position: 'absolute',
-          left: '20px',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          background: 'rgba(255, 255, 255, 0.9)',
-          border: 'none',
-          borderRadius: '50%',
-          width: '50px',
-          height: '50px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
-          zIndex: 10
-        }}
-       
       >
-        <FaChevronLeft style={{ fontSize: '1.2rem', color: '#276eb9' }} />
+        <FaChevronLeft style={{ fontSize: '1rem', color: '#276eb9' }} />
       </button>
 
       <button
-        className="carousel-arrow"
+        className="carousel-arrow carousel-arrow-right"
         onClick={nextSlide}
-        style={{
-          position: 'absolute',
-          right: '20px',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          background: 'rgba(255, 255, 255, 0.9)',
-          border: 'none',
-          borderRadius: '50%',
-          width: '50px',
-          height: '50px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
-          zIndex: 10
-        }}
-       
       >
-        <FaChevronRight style={{ fontSize: '1.2rem', color: '#276eb9' }} />
+        <FaChevronRight style={{ fontSize: '1rem', color: '#276eb9' }} />
       </button>
 
       {/* Slide Indicators */}
-      <div style={{
-        position: 'absolute',
-        bottom: window.innerWidth < 768 ? '10px' : '30px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        gap: '10px',
-        zIndex: 10
-      }}>
+      <div className="slide-indicators-container">
         {slides.map((_, index) => (
           <button
             key={index}
