@@ -128,7 +128,7 @@ const YouTubeVideos = () => {
                     style={{
                       borderRadius: '20px',
                       boxShadow: '0 10px 40px rgba(46, 92, 138, 0.15)',
-                      cursor: 'default',
+                      cursor: 'pointer',
                       aspectRatio: '16 / 9',
                       transitionDelay: `${(index + 1) * 90}ms`
                     }}
@@ -144,14 +144,36 @@ const YouTubeVideos = () => {
                         display: 'block'
                       }}
                     />
-                    <div className="position-absolute bottom-0 start-0 w-100 p-3" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)' }}>
+                    <div
+                      className="position-absolute bottom-0 start-0 w-100 p-3 d-flex align-items-center justify-content-between gap-3"
+                      style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)' }}
+                    >
                       <h5 className="text-white fw-bold mb-0 text-truncate" style={{ fontFamily: '"Inter", sans-serif', textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}>
                         {video.title || 'Watch Video'}
                       </h5>
-                    </div>
-                    <div className="position-absolute top-50 start-50 translate-middle">
-                      <div style={{ width: '60px', height: '40px', background: 'rgba(255,0,0,0.9)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 15px rgba(0,0,0,0.3)' }}>
-                        <div style={{ width: '0', height: '0', borderTop: '10px solid transparent', borderBottom: '10px solid transparent', borderLeft: '16px solid white' }}></div>
+                      <div
+                        style={{
+                          width: '48px',
+                          height: '34px',
+                          flexShrink: 0,
+                          background: 'rgba(255, 0, 0, 0.92)',
+                          borderRadius: '8px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.35)'
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: '0',
+                            height: '0',
+                            marginLeft: '2px',
+                            borderTop: '7px solid transparent',
+                            borderBottom: '7px solid transparent',
+                            borderLeft: '12px solid white'
+                          }}
+                        />
                       </div>
                     </div>
                   </div>

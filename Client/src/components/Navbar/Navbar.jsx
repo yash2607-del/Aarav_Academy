@@ -1,12 +1,41 @@
 import { useState, useEffect, useRef } from 'react';
-import { FaBell } from 'react-icons/fa';
+import { FaRegBell, FaPhoneAlt, FaEnvelope } from 'react-icons/fa';
 import { API_URL } from "../../config.js";
+import logoImg from '../../assets/logo/logo_nobg.png';
+
 const Navbar = ({ onNavigate, currentView }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const headerEl = headerRef.current;
+    if (!headerEl) return;
+
+    const updateNavbarHeight = () => {
+      const height = Math.ceil(headerEl.getBoundingClientRect().height);
+      if (height > 0) {
+        document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+      }
+    };
+
+    updateNavbarHeight();
+
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateNavbarHeight);
+      resizeObserver.observe(headerEl);
+    }
+    window.addEventListener('resize', updateNavbarHeight);
+
+    return () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', updateNavbarHeight);
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,31 +83,6 @@ const Navbar = ({ onNavigate, currentView }) => {
     }, 300);
   };
 
-  const linkBaseStyle = {
-    cursor: 'pointer',
-    fontFamily: '"Inter", sans-serif',
-    fontSize: '0.95rem',
-    fontWeight: '600',
-    transition: 'all 0.3s ease',
-    padding: '0.5rem 0.85rem',
-    borderRadius: '8px',
-    whiteSpace: 'nowrap',
-    color: '#333',
-    letterSpacing: '0.2px'
-  };
-
-  const handleEnter = (e, itemId) => {
-    if (currentView !== itemId) {
-      e.currentTarget.style.color = '#000000';
-    }
-  };
-
-  const handleLeave = (e, itemId) => {
-    if (currentView !== itemId) {
-      e.currentTarget.style.color = '#333';
-    }
-  };
-
   const navItems = [
     { label: 'Home', id: 'home' },
     { label: 'Study Notes', id: 'study-notes' },
@@ -88,80 +92,337 @@ const Navbar = ({ onNavigate, currentView }) => {
     { label: 'About Us', id: 'about' }
   ];
 
-
   return (
     <>
       <style>{`
+        .site-header {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1030;
+          transition: box-shadow 0.25s ease;
+        }
+        .site-header.header-scrolled {
+          box-shadow: 0 4px 18px rgba(0, 35, 75, 0.28);
+        }
+
+        /* Top Contact Utility Bar */
+        .top-utility-bar {
+          background-color: #003c75;
+          color: #ffffff;
+          padding: 0.32rem 0;
+          font-family: "Inter", sans-serif;
+          font-size: 0.82rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .top-utility-inner {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 1.4rem;
+          flex-wrap: wrap;
+        }
+        .top-utility-link {
+          color: #ffffff;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-weight: 400;
+          letter-spacing: 0.2px;
+          transition: opacity 0.2s ease;
+        }
+        .top-utility-link:hover {
+          color: #dbeeff;
+        }
+        .top-utility-link svg {
+          font-size: 0.8rem;
+          opacity: 0.95;
+        }
+
+        /* Main Royal Blue Navbar */
+        .main-navbar {
+          background-color: #00529e;
+          padding: 0.48rem 0;
+          min-height: 64px;
+        }
+
+        /* Brand & Logo */
+        .aarav-brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.7rem;
+          text-decoration: none;
+          cursor: pointer;
+          margin-right: 1.25rem;
+          padding: 0;
+          flex-shrink: 0;
+        }
+        .aarav-logo-badge {
+          width: 42px;
+          height: 42px;
+          border-radius: 7px;
+          background: #ffffff;
+          padding: 3px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+          flex-shrink: 0;
+        }
+        .aarav-logo-badge img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+        .aarav-brand-text {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          line-height: 1.1;
+          min-width: 0;
+        }
+        .aarav-brand-title {
+          font-family: "Poppins", "Inter", sans-serif;
+          font-size: 1.15rem;
+          font-weight: 800;
+          color: #ffffff;
+          text-transform: uppercase;
+          letter-spacing: 0.6px;
+          white-space: nowrap;
+        }
+        .aarav-brand-subtitle {
+          font-family: "Inter", sans-serif;
+          font-size: 0.66rem;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.82);
+          letter-spacing: 0.2px;
+          margin-top: 2px;
+          white-space: nowrap;
+        }
+
+        /* Desktop Nav Links */
+        .main-navbar .aarav-nav-list {
+          gap: 0.2rem;
+        }
+        .main-navbar .aarav-nav-link {
+          cursor: pointer;
+          font-family: "Inter", sans-serif;
+          font-size: 0.83rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.45px;
+          color: #ffffff !important;
+          background-color: transparent;
+          text-decoration: none !important;
+          padding: 0.45rem 0.72rem !important;
+          border-radius: 5px;
+          white-space: nowrap;
+          transition: background-color 0.22s ease, color 0.22s ease;
+        }
+        .main-navbar .aarav-nav-link:hover {
+          color: #00529e !important;
+          background-color: #ffffff;
+          text-decoration: none !important;
+        }
+
+        /* Right Action Area */
+        .navbar-actions {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          flex-shrink: 0;
+        }
+
+        /* Notification Bell */
+        @keyframes pulse-glow {
+          0% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.75); }
+          70% { box-shadow: 0 0 0 7px rgba(255, 77, 79, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0); }
+        }
+        .notification-bell {
+          position: relative;
+          cursor: pointer;
+          color: #ffffff;
+          font-size: 1.25rem;
+          padding: 0.3rem;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.2s ease, color 0.2s ease;
+        }
+        .notification-bell:hover {
+          color: #dbeeff;
+          transform: scale(1.06);
+        }
+        .notification-badge {
+          position: absolute;
+          top: 2px;
+          right: 1px;
+          background-color: #ff4d4f;
+          border: 1.5px solid #00529e;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          animation: pulse-glow 2s infinite;
+        }
+        .notification-dropdown {
+          position: absolute;
+          top: 44px;
+          right: -6px;
+          width: 320px;
+          background: #ffffff;
+          border-radius: 10px;
+          box-shadow: 0 12px 32px rgba(0, 28, 60, 0.22);
+          z-index: 1050;
+          overflow: hidden;
+          border: 1px solid #e2e8f0;
+          transform-origin: top right;
+          animation: drop-in 0.2s ease-out forwards;
+        }
+        @keyframes drop-in {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Action Buttons matching reference aesthetic */
+        .btn-callback-nav {
+          background: transparent;
+          color: #ffffff;
+          border: 1.5px solid rgba(255, 255, 255, 0.85);
+          padding: 0.45rem 0.9rem;
+          border-radius: 5px;
+          font-family: "Inter", sans-serif;
+          font-size: 0.8rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: all 0.22s ease;
+        }
+        .btn-callback-nav:hover {
+          background: #ffffff;
+          color: #00529e;
+          border-color: #ffffff;
+          transform: translateY(-1px);
+        }
+
+        .btn-admin-nav {
+          background: #ffffff;
+          color: #00529e;
+          border: 1.5px solid #ffffff;
+          padding: 0.45rem 1.05rem;
+          border-radius: 5px;
+          font-family: "Inter", sans-serif;
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          white-space: nowrap;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+          transition: all 0.22s ease;
+        }
+        .btn-admin-nav:hover {
+          background: #eef6ff;
+          color: #003c75;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Compact desktop sizing for 992px - 1279px screens */
+        @media (min-width: 992px) and (max-width: 1279.98px) {
+          .aarav-brand {
+            margin-right: 0.6rem;
+            gap: 0.5rem;
+          }
+          .aarav-logo-badge {
+            width: 36px;
+            height: 36px;
+          }
+          .aarav-brand-title {
+            font-size: 0.98rem;
+          }
+          .aarav-brand-subtitle {
+            font-size: 0.58rem;
+          }
+          .main-navbar .aarav-nav-link {
+            font-size: 0.74rem;
+            padding: 0.4rem 0.45rem !important;
+            letter-spacing: 0.25px;
+          }
+          .navbar-actions {
+            gap: 0.45rem;
+          }
+          .btn-callback-nav,
+          .btn-admin-nav {
+            font-size: 0.72rem;
+            padding: 0.38rem 0.65rem;
+          }
+        }
+
+        /* Mobile & Tablet */
         @media (max-width: 991.98px) {
+          .top-utility-bar {
+            font-size: 0.72rem;
+            padding: 0.28rem 0;
+          }
+          .top-utility-inner {
+            justify-content: center;
+            gap: 0.85rem;
+          }
+          .main-navbar {
+            padding: 0.45rem 0;
+            min-height: 58px;
+          }
           .navbar-container-mobile {
             display: flex;
             align-items: center;
             width: 100%;
-            gap: 6px;
-            padding: 0 8px;
+            gap: 10px;
           }
           .navbar-toggler {
             order: 1;
             margin: 0 !important;
-            border: 2px solid #276eb9;
-            padding: 0.3rem 0.5rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+            padding: 0.28rem 0.48rem;
+            border-radius: 5px;
             flex-shrink: 0;
           }
-          .navbar-brand {
+          .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+          }
+          .aarav-brand {
             order: 2;
             margin: 0 !important;
             flex: 1;
-            display: flex !important;
-            align-items: center;
             min-width: 0;
-            padding-right: 8px;
+            gap: 0.55rem;
           }
-          .navbar-brand img {
-            height: 45px !important;
-            margin-right: 6px !important;
-            flex-shrink: 0;
+          .aarav-logo-badge {
+            width: 38px;
+            height: 38px;
           }
-          .logo-text {
-            display: flex !important;
-            flex-direction: column;
-            align-items: flex-start;
-            min-width: 0;
-            flex: 1;
-          }
-          .logo-text span {
+          .aarav-brand-title {
+            font-size: 0.98rem;
             overflow: hidden;
             text-overflow: ellipsis;
-            white-space: nowrap;
             max-width: 100%;
           }
-          .logo-text span:nth-child(1) {
-            font-size: 1rem !important;
-            line-height: 1.2 !important;
+          .aarav-brand-subtitle {
+            font-size: 0.6rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
           }
-          .logo-text span:nth-child(2) {
-            font-size: 0.65rem !important;
-            line-height: 1.1 !important;
-          }
-          .logo-text span:nth-child(3) {
-            font-size: 0.6rem !important;
-            letter-spacing: 0.3px !important;
-            line-height: 1.1 !important;
-          }
-          .navbar-nav {
-            text-align: center;
-            padding: 1rem 0;
-          }
-          .navbar-nav .nav-link {
-            display: block;
-            padding: 0.75rem 1rem !important;
-            margin: 0.25rem 0;
-          }
-          .navbar-collapse {
-            background: white;
-            margin-top: 1rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            padding: 1rem;
+          .main-navbar .navbar-collapse {
+            background: #004687;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 24px rgba(0, 28, 60, 0.35);
+            padding: 0.9rem 1rem 1.1rem;
             position: absolute;
             top: 100%;
             left: 0;
@@ -169,186 +430,166 @@ const Navbar = ({ onNavigate, currentView }) => {
             width: 100%;
             z-index: 1000;
           }
-          .navbar-toggler:focus {
-            box-shadow: 0 0 0 0.2rem rgba(39, 110, 185, 0.25);
+          .main-navbar .aarav-nav-list {
+            text-align: center;
+            padding: 0.25rem 0 0.5rem;
+            gap: 0.25rem;
           }
-          nav.navbar {
-            padding: 0.5rem 0 !important;
-          }
-        }
-        
-        @keyframes pulse-glow {
-          0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
-          70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
-        }
-        
-        .notification-bell {
-          position: relative;
-          cursor: pointer;
-          color: #555;
-          font-size: 1.3rem;
-          margin-right: 20px;
-          transition: color 0.2s;
-        }
-        .notification-bell:hover {
-          color: #276eb9;
-        }
-        .notification-badge {
-          position: absolute;
-          top: -4px;
-          right: -4px;
-          background-color: #dc3545;
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          animation: pulse-glow 2s infinite;
-        }
-        
-        .notification-dropdown {
-          position: absolute;
-          top: 45px;
-          right: -10px;
-          width: 320px;
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-          z-index: 1050;
-          overflow: hidden;
-          border: 1px solid #eaeaea;
-          transform-origin: top right;
-          animation: drop-in 0.2s ease-out forwards;
-        }
-        
-        @keyframes drop-in {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        
-        @media (min-width: 992px) {
-          .logo-text {
-            display: flex !important;
+          .main-navbar .aarav-nav-link {
+            display: block;
+            padding: 0.65rem 1rem !important;
           }
         }
       `}</style>
-      <nav
-        className={`navbar navbar-expand-lg navbar-light fixed-top ${scrolled ? 'shadow' : ''}`}
-        style={{
-          background: 'white',
-          transition: 'all 0.22s ease',
-          padding: '0.35rem 0',
-          borderBottom: '1px solid #eaeaea',
-          minHeight: '64px'
-        }}
+
+      <header
+        ref={headerRef}
+        className={`site-header ${scrolled ? 'header-scrolled' : ''}`}
       >
-        <div className="container-fluid px-3">
-          <div className="navbar-container-mobile d-lg-flex d-flex align-items-center justify-content-between w-100">
-            <button
-              className="navbar-toggler d-lg-none"
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-controls="navbarNav"
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation"
-            >
-              <span className="navbar-toggler-icon"></span>
-            </button>
+        {/* Top Utility Bar */}
+        <div className="top-utility-bar">
+          <div className="container-fluid px-3 px-lg-4">
+            <div className="top-utility-inner">
+              <a href="tel:+919540772241" className="top-utility-link">
+                <FaPhoneAlt />
+                <span>+91 9540772241</span>
+              </a>
+              <a href="mailto:Aaravacademy10@gmail.com" className="top-utility-link">
+                <FaEnvelope />
+                <span>Aaravacademy10@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
 
-            <a
-              className="navbar-brand d-flex align-items-center"
-              href="#home"
-              style={{
-                fontFamily: '"Poppins", sans-serif',
-                cursor: 'pointer',
-                marginRight: '2rem'
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('home');
-              }}
-            >
-              <div className="logo-text" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: '1' }}>
-                <span style={{
-                  fontSize: '1.15rem',
-                  fontWeight: '700',
-                  color: '#276eb9',
-                  letterSpacing: '0.3px',
-                  lineHeight: '1'
-                }}>
-                  Aarav Academy
-                </span>
-                <span style={{
-                  fontSize: '0.75rem',
-                  fontWeight: '500',
-                  color: '#666',
-                  letterSpacing: '0.2px',
-                  lineHeight: '1'
-                }}>
-                  (A unit of Aarav Student Hub)
-                </span>
-              </div>
-            </a>
-
-            <div className={`collapse navbar-collapse ${mobileMenuOpen ? 'show' : ''}`} id="navbarNav">
-              <ul
-                className="navbar-nav mx-auto align-items-lg-center"
-                style={{ gap: '0.5rem' }}
+        {/* Main Navigation Bar */}
+        <nav className="navbar navbar-expand-lg navbar-dark main-navbar">
+          <div className="container-fluid px-3 px-lg-4">
+            <div className="navbar-container-mobile d-lg-flex d-flex align-items-center justify-content-between w-100">
+              <button
+                className="navbar-toggler d-lg-none"
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-controls="navbarNav"
+                aria-expanded={mobileMenuOpen}
+                aria-label="Toggle navigation"
               >
-                {navItems.map((item) => (
-                  <li className="nav-item" key={item.id}>
-                    <a
-                      className="nav-link"
+                <span className="navbar-toggler-icon"></span>
+              </button>
+
+              <a
+                className="navbar-brand aarav-brand"
+                href="#home"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  if (currentView !== 'home' && typeof onNavigate === 'function') {
+                    onNavigate('home');
+                  } else {
+                    scrollToSection('home');
+                  }
+                }}
+              >
+                <div className="aarav-logo-badge">
+                  <img src={logoImg} alt="Aarav Academy Logo" />
+                </div>
+                <div className="aarav-brand-text">
+                  <span className="aarav-brand-title">Aarav Academy</span>
+                  <span className="aarav-brand-subtitle">(A unit of Aarav Student Hub)</span>
+                </div>
+              </a>
+
+              <div className={`collapse navbar-collapse ${mobileMenuOpen ? 'show' : ''}`} id="navbarNav">
+                <ul className="navbar-nav mx-auto align-items-lg-center aarav-nav-list">
+                  {navItems.map((item) => (
+                    <li className="nav-item" key={item.id}>
+                      <a
+                        className={`nav-link aarav-nav-link ${currentView === item.id ? 'active-nav' : ''}`}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                          if (typeof onNavigate === 'function') {
+                            setTimeout(() => {
+                              onNavigate(item.id);
+                            }, 300);
+                          }
+                        }}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+
+                  {/* Action Buttons - Inside Menu for Mobile */}
+                  <li className="nav-item d-lg-none mt-3 d-flex flex-column gap-2">
+                    <button
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                        if (typeof onNavigate === 'function') {
+                        onNavigate('admin');
+                      }}
+                      className="btn-admin-nav w-100"
+                    >
+                      Admin Login
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        if (currentView !== 'home') {
+                          onNavigate('home');
                           setTimeout(() => {
-                            onNavigate(item.id);
-                          }, 300);
+                            scrollToSection('contact');
+                          }, 500);
+                        } else {
+                          scrollToSection('contact');
                         }
                       }}
-                      style={{
-                        ...linkBaseStyle,
-                        background: currentView === item.id ? '#276eb9' : 'transparent',
-                        color: currentView === item.id ? 'white' : '#333',
-                        boxShadow: currentView === item.id ? '0 4px 10px rgba(39, 110, 185, 0.3)' : 'none'
-                      }}
-                      onMouseEnter={(e) => handleEnter(e, item.id)}
-                      onMouseLeave={(e) => handleLeave(e, item.id)}
+                      className="btn-callback-nav w-100"
                     >
-                      {item.label}
-                    </a>
+                      Request a Callback
+                    </button>
                   </li>
-                ))}
+                </ul>
 
-                {/* More Dropdown */}
-
-                {/* Request Callback Button - Inside Menu for Mobile */}
-                <li className="nav-item d-lg-none mt-3">
-                  <button
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onNavigate('admin');
-                    }}
-                    className="btn w-100 mb-2"
-                    style={{
-                      background: 'white',
-                      color: '#276eb9',
-                      border: '2px solid #276eb9',
-                      padding: '0.5rem 0.9rem',
-                      borderRadius: '28px',
-                      fontWeight: '700',
-                      fontSize: '0.88rem',
-                      fontFamily: '"Inter", sans-serif',
-                      textTransform: 'none',
-                      letterSpacing: '0.3px'
-                    }}
+                {/* Right Actions - Desktop */}
+                <div className="d-none d-lg-flex align-items-center navbar-actions" ref={dropdownRef}>
+                  {/* Notification Bell */}
+                  <div
+                    className="notification-bell"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    title="Notifications"
                   >
-                    Admin Login
-                  </button>
+                    <FaRegBell />
+                    {notifications.length > 0 && <div className="notification-badge"></div>}
+
+                    {isDropdownOpen && (
+                      <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
+                        <div style={{ padding: '14px 18px', backgroundColor: '#f8f9fa', borderBottom: '1px solid #eaeaea', fontWeight: 'bold', color: '#003c75' }}>
+                          Notifications
+                        </div>
+                        <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
+                          {notifications.length === 0 ? (
+                            <div style={{ padding: '28px 20px', textAlign: 'center', color: '#888', fontSize: '0.9rem' }}>
+                              No new notifications
+                            </div>
+                          ) : (
+                            notifications.map(notif => (
+                              <div key={notif._id} style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9', textAlign: 'left' }}>
+                                <h6 style={{ margin: '0 0 4px 0', fontSize: '0.92rem', fontWeight: 'bold', color: '#00529e' }}>{notif.title}</h6>
+                                <p style={{ margin: 0, fontSize: '0.84rem', color: '#555', lineHeight: '1.4' }}>{notif.message}</p>
+                                <small style={{ display: 'block', marginTop: '6px', fontSize: '0.74rem', color: '#999' }}>
+                                  {new Date(notif.createdAt).toLocaleDateString()}
+                                </small>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Request Callback Button */}
                   <button
                     onClick={() => {
-                      setMobileMenuOpen(false);
                       if (currentView !== 'home') {
                         onNavigate('home');
                         setTimeout(() => {
@@ -358,134 +599,24 @@ const Navbar = ({ onNavigate, currentView }) => {
                         scrollToSection('contact');
                       }
                     }}
-                    className="btn w-100"
-                    style={{
-                      background: '#276eb9',
-                      color: 'white',
-                      border: 'none',
-                      padding: '0.5rem 0.9rem',
-                      borderRadius: '28px',
-                      fontWeight: '700',
-                      fontSize: '0.88rem',
-                      fontFamily: '"Inter", sans-serif',
-                      boxShadow: '0 6px 20px rgba(39, 110, 185, 0.4)',
-                      textTransform: 'none',
-                      letterSpacing: '0.3px'
-                    }}
+                    className="btn-callback-nav"
                   >
                     Request a Callback
                   </button>
-                </li>
-              </ul>
 
-              <div className="d-none d-lg-flex align-items-center" ref={dropdownRef}>
-                {/* Notification Bell */}
-                <div className="notification-bell" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
-                  <FaBell />
-                  {notifications.length > 0 && <div className="notification-badge"></div>}
-
-                  {isDropdownOpen && (
-                    <div className="notification-dropdown">
-                      <div style={{ padding: '15px 20px', backgroundColor: '#f8f9fa', borderBottom: '1px solid #eaeaea', fontWeight: 'bold', color: '#333' }}>
-                        Notifications
-                      </div>
-                      <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
-                        {notifications.length === 0 ? (
-                          <div style={{ padding: '30px 20px', textAlign: 'center', color: '#888' }}>
-                            No new notifications
-                          </div>
-                        ) : (
-                          notifications.map(notif => (
-                            <div key={notif._id} style={{ padding: '15px 20px', borderBottom: '1px solid #f5f5f5' }}>
-                              <h6 style={{ margin: '0 0 5px 0', fontSize: '0.95rem', fontWeight: 'bold', color: '#276eb9' }}>{notif.title}</h6>
-                              <p style={{ margin: 0, fontSize: '0.85rem', color: '#666', lineHeight: '1.4' }}>{notif.message}</p>
-                              <small style={{ display: 'block', marginTop: '8px', fontSize: '0.75rem', color: '#aaa' }}>
-                                {new Date(notif.createdAt).toLocaleDateString()}
-                              </small>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  {/* Admin Login Button */}
+                  <button
+                    onClick={() => onNavigate('admin')}
+                    className="btn-admin-nav"
+                  >
+                    Admin Login
+                  </button>
                 </div>
-
-                {/* Admin Login Button - Desktop Only */}
-                <button
-                  onClick={() => {
-                    onNavigate('admin');
-                  }}
-                  className="me-3"
-                  style={{
-                    background: 'white',
-                    color: '#276eb9',
-                    border: '2px solid #276eb9',
-                    padding: '0.45rem 1.2rem',
-                    borderRadius: '28px',
-                    fontWeight: '700',
-                    fontSize: '0.9rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    whiteSpace: 'nowrap',
-                    fontFamily: '"Inter", sans-serif',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#f4f9ff';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'white';
-                  }}
-                >
-                  Admin Login
-                </button>
-
-                {/* Request Callback Button - Desktop Only */}
-                <button
-                  onClick={() => {
-                    if (currentView !== 'home') {
-                      onNavigate('home');
-                      setTimeout(() => {
-                        scrollToSection('contact');
-                      }, 500);
-                    } else {
-                      scrollToSection('contact');
-                    }
-                  }}
-                  className="mt-2 mt-lg-0 mx-auto mx-lg-0 d-none d-lg-block"
-                  style={{
-                    background: '#276eb9',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.5rem 0.95rem',
-                    fontWeight: '700',
-                    fontSize: '0.9rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    whiteSpace: 'nowrap',
-                    fontFamily: '"Inter", sans-serif',
-                    boxShadow: '0 6px 14px rgba(39, 110, 185, 0.32)',
-                    marginBottom: '0',
-                    textTransform: 'none',
-                    letterSpacing: '0.3px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#1f5f9f';
-                    e.currentTarget.style.transform = 'translateY(-3px)';
-                    e.currentTarget.style.boxShadow = '0 8px 25px rgba(39, 110, 185, 0.5)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#276eb9';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 6px 20px rgba(39, 110, 185, 0.4)';
-                  }}
-                >
-                  Request a Callback
-                </button>
               </div>
             </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </header>
     </>
   );
 };
