@@ -381,12 +381,13 @@ const Navbar = ({ onNavigate, currentView }) => {
           .navbar-container-mobile {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             width: 100%;
             gap: 10px;
           }
           .navbar-toggler {
-            order: 1;
-            margin: 0 !important;
+            order: 2;
+            margin: 0 0 0 auto !important;
             border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
             padding: 0.28rem 0.48rem;
             border-radius: 5px;
@@ -396,7 +397,7 @@ const Navbar = ({ onNavigate, currentView }) => {
             box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
           }
           .aarav-brand {
-            order: 2;
+            order: 1;
             margin: 0 !important;
             flex: 1;
             min-width: 0;
