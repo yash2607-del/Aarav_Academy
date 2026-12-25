@@ -195,7 +195,7 @@ const Navbar = ({ onNavigate, currentView }) => {
         }
         .aarav-brand-subtitle {
           font-family: "Inter", sans-serif;
-          font-size: 0.66rem;
+          font-size: 0.8rem;
           font-weight: 500;
           color: rgba(255, 255, 255, 0.82);
           letter-spacing: 0.2px;
