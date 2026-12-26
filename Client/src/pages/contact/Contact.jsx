@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaPaperPlane } from 'react-icons/fa';
 import './Contact.css';
-import { API_URL } from "../../config.js";
+
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xkoeenvy';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -30,22 +31,23 @@ const Contact = () => {
     setSuccess(false);
 
     try {
-      const response = await fetch(`${API_URL}/api/send-query`, {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
         },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          class: formData.grade, // Convert grade to class for backend
-          course: formData.grade, // Use grade as course
-          message: formData.message
+          class: formData.grade,
+          message: formData.message,
+          _subject: `New Query from ${formData.name} - Aarav Academy`,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
         setSuccess(true);
@@ -62,7 +64,10 @@ const Contact = () => {
           setSuccess(false);
         }, 5000);
       } else {
-        setError(data.message || 'Failed to send query. Please try again.');
+        const errorMessage = Array.isArray(data.errors) && data.errors.length > 0
+          ? data.errors.map((err) => err.message).join(', ')
+          : data.error || data.message || 'Failed to send query. Please try again.';
+        setError(errorMessage);
       }
     } catch (err) {
       console.error('Error submitting form:', err);
