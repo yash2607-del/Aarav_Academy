@@ -256,9 +256,14 @@ const Navbar = ({ onNavigate, currentView }) => {
           justify-content: center;
           transition: transform 0.2s ease, color 0.2s ease;
         }
+        .notification-bell svg {
+          transition: transform 0.2s ease, color 0.2s ease;
+        }
         .notification-bell:hover {
           color: #dbeeff;
-          transform: scale(1.06);
+        }
+        .notification-bell:hover svg {
+          transform: scale(1.08);
         }
         .notification-badge {
           position: absolute;
@@ -401,12 +406,13 @@ const Navbar = ({ onNavigate, currentView }) => {
           }
           .mobile-right-controls .notification-dropdown {
             position: fixed;
-            top: var(--navbar-height, 92px);
+            top: calc(var(--navbar-height, 92px) + 6px);
             right: 12px;
             left: 12px;
-            width: auto;
+            width: calc(100vw - 24px);
             max-width: 360px;
             margin-left: auto;
+            z-index: 1060;
           }
           .navbar-toggler {
             margin: 0 !important;
@@ -503,32 +509,60 @@ const Navbar = ({ onNavigate, currentView }) => {
                 >
                   <FaRegBell />
                   {notifications.length > 0 && <div className="notification-badge"></div>}
-
-                  {isDropdownOpen && (
-                    <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
-                      <div style={{ padding: '14px 18px', backgroundColor: '#f8f9fa', borderBottom: '1px solid #eaeaea', fontWeight: 'bold', color: '#003c75' }}>
-                        Notifications
-                      </div>
-                      <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
-                        {notifications.length === 0 ? (
-                          <div style={{ padding: '24px 18px', textAlign: 'center', color: '#888', fontSize: '0.88rem' }}>
-                            No new notifications
-                          </div>
-                        ) : (
-                          notifications.map(notif => (
-                            <div key={notif._id} style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9', textAlign: 'left' }}>
-                              <h6 style={{ margin: '0 0 4px 0', fontSize: '0.9rem', fontWeight: 'bold', color: '#00529e' }}>{notif.title}</h6>
-                              <p style={{ margin: 0, fontSize: '0.82rem', color: '#555', lineHeight: '1.4' }}>{notif.message}</p>
-                              <small style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: '#999' }}>
-                                {new Date(notif.createdAt).toLocaleDateString()}
-                              </small>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </div>
+
+                {isDropdownOpen && (
+                  <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
+                    <div
+                      style={{
+                        padding: '12px 16px',
+                        backgroundColor: '#f8f9fa',
+                        borderBottom: '1px solid #eaeaea',
+                        fontWeight: 'bold',
+                        fontSize: '0.95rem',
+                        color: '#003c75',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>Notifications</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsDropdownOpen(false)}
+                        aria-label="Close notifications"
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#64748b',
+                          fontSize: '1.15rem',
+                          lineHeight: 1,
+                          padding: '0 4px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                    <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
+                      {notifications.length === 0 ? (
+                        <div style={{ padding: '24px 18px', textAlign: 'center', color: '#888', fontSize: '0.88rem' }}>
+                          No new notifications
+                        </div>
+                      ) : (
+                        notifications.map(notif => (
+                          <div key={notif._id} style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9', textAlign: 'left' }}>
+                            <h6 style={{ margin: '0 0 4px 0', fontSize: '0.9rem', fontWeight: 'bold', color: '#00529e' }}>{notif.title}</h6>
+                            <p style={{ margin: 0, fontSize: '0.82rem', color: '#555', lineHeight: '1.4' }}>{notif.message}</p>
+                            <small style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: '#999' }}>
+                              {new Date(notif.createdAt).toLocaleDateString()}
+                            </small>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <button
                   className="navbar-toggler"
