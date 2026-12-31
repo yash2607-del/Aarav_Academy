@@ -28,6 +28,7 @@ import {
   ACTIVE_STUDENT_KEY,
   SELECTED_CLASS_KEY,
   saveStudentToGoogleSheet,
+  markStudentRegisteredLocally,
 } from '../../services/googleSheetService';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
@@ -451,6 +452,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
   const [fullscreenSupported] = useState(() => isBrowserFullscreenSupported());
   const [isFullscreen, setIsFullscreen] = useState(() => checkIsFullscreen());
   const [hasEnteredExamOnce, setHasEnteredExamOnce] = useState(false);
+  const hasLoggedTestStartRef = useRef(false);
   const hasSubmittedRef = useRef(false);
   const violationsRef = useRef(0);
   const lastViolationAtRef = useRef(0);
@@ -566,8 +568,10 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       }
 
       if (student) {
-        await saveStudentToGoogleSheet({
+        const res = await saveStudentToGoogleSheet({
           action: 'result',
+          firstName: student.firstName,
+          lastName: student.lastName,
           name: student.name,
           parentName: student.parentName,
           email: student.email,
@@ -592,6 +596,16 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
           socialScienceScore: formatSubjectScore('Social Science'),
           violations: violationsRef.current,
         });
+        if (!res.syncedToSheet) {
+          markStudentRegisteredLocally({
+            firstName: student.firstName,
+            name: student.name,
+            parentName: student.parentName,
+            currentClass: student.currentClass,
+            email: student.email,
+            phone: student.rawPhone || student.phone,
+          });
+        }
       }
     },
     [answers, questions, student, classInfo, classId]
@@ -630,8 +644,10 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     if (student) {
       const total = questions.length;
       const attempted = Object.keys(answers).length;
-      await saveStudentToGoogleSheet({
+      const res = await saveStudentToGoogleSheet({
         action: 'result',
+        firstName: student.firstName,
+        lastName: student.lastName,
         name: student.name,
         parentName: student.parentName,
         email: student.email,
@@ -656,6 +672,16 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
         socialScienceScore: '0/9',
         violations: violationsRef.current,
       });
+      if (!res.syncedToSheet) {
+        markStudentRegisteredLocally({
+          firstName: student.firstName,
+          name: student.name,
+          parentName: student.parentName,
+          currentClass: student.currentClass,
+          email: student.email,
+          phone: student.rawPhone || student.phone,
+        });
+      }
     }
   }, [stopCamera, student, classInfo, classId, questions.length, answers]);
 
@@ -759,12 +785,68 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     };
   }, [classId, isSubmitted, fullscreenSupported, hasEnteredExamOnce, registerViolation]);
 
-  // Track once student has satisfied both compulsory checks
+  // Track once student has satisfied both compulsory checks (exam officially starts now)
   useEffect(() => {
-    if (isProctoringReady && !hasEnteredExamOnce) {
-      setHasEnteredExamOnce(true);
-    }
-  }, [isProctoringReady, hasEnteredExamOnce]);
+    if (!isProctoringReady || hasEnteredExamOnce || !student || !classId) return;
+
+    setHasEnteredExamOnce(true);
+
+    if (hasLoggedTestStartRef.current) return;
+    hasLoggedTestStartRef.current = true;
+
+    const studentIdentity = {
+      firstName: student.firstName,
+      name: student.name,
+      parentName: student.parentName,
+      currentClass: student.currentClass,
+      email: student.email,
+      phone: student.rawPhone || student.phone,
+    };
+
+    // Lock the attempt on Google Sheets ONLY once the test actually begins
+    saveStudentToGoogleSheet({
+      action: 'start',
+      firstName: student.firstName,
+      lastName: student.lastName,
+      name: student.name,
+      parentName: student.parentName,
+      email: student.email,
+      phone: student.phone,
+      school: student.school,
+      currentClass: student.currentClass,
+      city: student.city,
+      session: '2027',
+      testClass: classInfo?.label || classId,
+    }).then((res) => {
+      if (res.duplicate) {
+        hasSubmittedRef.current = true;
+        stopCamera();
+        exitBrowserFullscreen();
+        sessionStorage.removeItem(ACTIVE_STUDENT_KEY);
+        sessionStorage.removeItem(SELECTED_CLASS_KEY);
+        toast.error(
+          res.message ||
+            'This student has already attempted the Scholarship Test and cannot take it again.'
+        );
+        if (typeof onBackToHome === 'function') {
+          onBackToHome();
+        }
+        return;
+      }
+
+      if (!res.syncedToSheet) {
+        markStudentRegisteredLocally(studentIdentity);
+      }
+    });
+  }, [
+    isProctoringReady,
+    hasEnteredExamOnce,
+    student,
+    classId,
+    classInfo,
+    stopCamera,
+    onBackToHome,
+  ]);
 
   const handleEnableCompulsoryProctoring = async () => {
     if (fullscreenSupported && !checkIsFullscreen()) {

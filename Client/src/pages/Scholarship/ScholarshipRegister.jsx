@@ -16,7 +16,6 @@ import studentsBg from '../../assets/hero/about_us.png';
 import {
   saveStudentToGoogleSheet,
   hasStudentAlreadyRegisteredLocally,
-  markStudentRegisteredLocally,
   ACTIVE_STUDENT_KEY,
 } from '../../services/googleSheetService';
 
@@ -190,7 +189,7 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
     setIsSubmitting(true);
 
     const studentRecord = {
-      action: 'register',
+      action: 'check',
       firstName,
       lastName,
       name: fullName,
@@ -205,14 +204,14 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
     };
 
     try {
-      // Verify directly against the live Google Sheet (single source of truth).
-      // Any record deleted from Google Sheets is immediately cleared and never fetched from stale local cache.
+      // Read-only duplicate check against live Google Sheet.
+      // Does NOT save or lock the student until they actually start the test.
       const result = await saveStudentToGoogleSheet(studentRecord);
 
       if (result.duplicate) {
         toast.error(
           result.message ||
-            'This student has already registered for the Scholarship Test and cannot take it again.'
+            'This student has already attempted the Scholarship Test and cannot take it again.'
         );
         return;
       }
@@ -220,16 +219,13 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
       if (!result.syncedToSheet) {
         // Offline / sheet unreachable fallback only
         if (hasStudentAlreadyRegisteredLocally(identityPayload)) {
-          toast.error('This student has already taken/registered for the Scholarship Test and cannot attempt it again.');
+          toast.error('This student has already attempted the Scholarship Test and cannot take it again.');
           return;
         }
-        markStudentRegisteredLocally(identityPayload);
-        toast.error('Could not sync to Google Sheet, but proceeding to test.');
-      } else {
-        toast.success('Registration successful! Choose your test class to begin.');
       }
 
       sessionStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(studentRecord));
+      toast.success('Details verified! Choose your test class to begin.');
       if (typeof onRegistered === 'function') {
         onRegistered(studentRecord);
       }
@@ -802,7 +798,7 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
           </div>
 
           <button type="submit" className="reg-submit-btn" disabled={isSubmitting}>
-            <span>{isSubmitting ? 'Saving Details...' : 'Start Test'}</span>
+            <span>{isSubmitting ? 'Verifying Details...' : 'Start Test'}</span>
             {!isSubmitting && <FaArrowRight />}
           </button>
         </form>
