@@ -1,5 +1,7 @@
 import './index.css'
+import 'react-toastify/dist/ReactToastify.css'
 import { useState, useEffect } from 'react'
+import { ToastContainer } from 'react-toastify'
 import Navbar from './components/Navbar/Navbar'
 import Hero from './pages/Hero/Hero'
 import YouTubeVideos from './pages/Youtube/YouTubeVideos'
@@ -17,12 +19,20 @@ import SamplePapers from './pages/Resources/SamplePapers'
 import TestSeries from './pages/Resources/TestSeries'
 import StudyNotes from './pages/Resources/StudyNotes'
 import { AdminPortal } from './pages/Admin/AdminPortal'
+import ScholarshipPopup from './components/Scholarship/ScholarshipPopup'
+import ScholarshipRegister from './pages/Scholarship/ScholarshipRegister'
+import ScholarshipClassSelect from './pages/Scholarship/ScholarshipClassSelect'
+import ScholarshipTest from './pages/Scholarship/ScholarshipTest'
+import { SELECTED_CLASS_KEY } from './services/googleSheetService'
 // Removed Lenis/GSAP to disable smooth-scrolling/scroll-trigger animations
 
 function App() {
   const [currentView, setCurrentView] = useState(() => {
     // Get saved view from localStorage or default to 'home'
     return localStorage.getItem('currentView') || 'home'
+  })
+  const [selectedScholarshipClass, setSelectedScholarshipClass] = useState(() => {
+    return sessionStorage.getItem(SELECTED_CLASS_KEY) || ''
   })
 
   // Save currentView to localStorage whenever it changes and scroll to top
@@ -31,16 +41,20 @@ function App() {
     window.scrollTo(0, 0);
   }, [currentView])
 
+  const isStandaloneView =
+    currentView === 'admin' || currentView.startsWith('scholarship-')
+
   // Lenis/GSAP removed — no global smooth-scroll or scroll-trigger behavior
 
   return (
     <div className="app">
-      {currentView !== 'admin' && (
+      {!isStandaloneView && (
         <Navbar onNavigate={(view) => setCurrentView(view)} currentView={currentView} />
       )}
 
       {currentView === 'home' && (
         <>
+          <ScholarshipPopup onStartTest={() => setCurrentView('scholarship-register')} />
           <Hero onNavigate={(view) => setCurrentView(view)} />
           <YouTubeVideos />
           <Stats />
@@ -80,9 +94,47 @@ function App() {
         <AdminPortal onBackToHome={() => setCurrentView('home')} />
       )}
 
-      {currentView !== 'admin' && (
+      {currentView === 'scholarship-register' && (
+        <ScholarshipRegister
+          onBackToHome={() => setCurrentView('home')}
+          onRegistered={() => setCurrentView('scholarship-class')}
+        />
+      )}
+
+      {currentView === 'scholarship-class' && (
+        <ScholarshipClassSelect
+          onBackToRegister={() => setCurrentView('scholarship-register')}
+          onStartExam={(classId) => {
+            setSelectedScholarshipClass(classId)
+            setCurrentView('scholarship-test')
+          }}
+        />
+      )}
+
+      {currentView === 'scholarship-test' && (
+        <ScholarshipTest
+          selectedClassId={selectedScholarshipClass}
+          onBackToHome={() => setCurrentView('home')}
+          onBackToRegister={() => setCurrentView('scholarship-register')}
+        />
+      )}
+
+      {!isStandaloneView && (
         <Footer onNavigate={(view) => setCurrentView(view)} compact={currentView === 'home'} />
       )}
+
+      <ToastContainer
+        position="top-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+        style={{ zIndex: 9999 }}
+      />
     </div>
   )
 }

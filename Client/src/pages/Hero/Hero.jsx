@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import hero1 from '../../assets/hero/hero_1.png';
 import hero2 from '../../assets/hero/hero_2.png';
@@ -122,7 +122,6 @@ function Hero({ onNavigate }) {
             font-size: 0.85rem;
           }
           .hero-indicators {
-            padding: 8px 0 4px;
             gap: 8px;
           }
           .hero-indicator-dot {
@@ -166,22 +165,6 @@ function Hero({ onNavigate }) {
               >
                 <FaChevronRight />
               </button>
-            </div>
-
-            {/* Slide Indicators */}
-            <div className="hero-indicators">
-              {slides.map((_, index) => (
-                <button
-                  key={index}
-                  className="hero-indicator-dot"
-                  onClick={() => setCurrentSlide(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                  style={{
-                    width: currentSlide === index ? '36px' : '10px',
-                    background: currentSlide === index ? '#276eb9' : 'rgba(39, 110, 185, 0.35)'
-                  }}
-                />
-              ))}
             </div>
           </div>
         </div>

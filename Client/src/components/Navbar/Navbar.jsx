@@ -9,6 +9,7 @@ const Navbar = ({ onNavigate, currentView }) => {
   const [notifications, setNotifications] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const mobileDropdownRef = useRef(null);
   const headerRef = useRef(null);
 
   useEffect(() => {
@@ -64,7 +65,9 @@ const Navbar = ({ onNavigate, currentView }) => {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      const clickedInsideDesktop = dropdownRef.current && dropdownRef.current.contains(event.target);
+      const clickedInsideMobile = mobileDropdownRef.current && mobileDropdownRef.current.contains(event.target);
+      if (!clickedInsideDesktop && !clickedInsideMobile) {
         setIsDropdownOpen(false);
       }
     };
@@ -383,11 +386,30 @@ const Navbar = ({ onNavigate, currentView }) => {
             align-items: center;
             justify-content: space-between;
             width: 100%;
+            gap: 8px;
+          }
+          .mobile-right-controls {
+            order: 2;
+            display: flex;
+            align-items: center;
             gap: 10px;
+            flex-shrink: 0;
+          }
+          .mobile-right-controls .notification-bell {
+            font-size: 1.2rem;
+            padding: 0.25rem;
+          }
+          .mobile-right-controls .notification-dropdown {
+            position: fixed;
+            top: var(--navbar-height, 92px);
+            right: 12px;
+            left: 12px;
+            width: auto;
+            max-width: 360px;
+            margin-left: auto;
           }
           .navbar-toggler {
-            order: 2;
-            margin: 0 0 0 auto !important;
+            margin: 0 !important;
             border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
             padding: 0.28rem 0.48rem;
             border-radius: 5px;
@@ -467,16 +489,61 @@ const Navbar = ({ onNavigate, currentView }) => {
         <nav className="navbar navbar-expand-lg navbar-dark main-navbar">
           <div className="container-fluid px-3 px-lg-4">
             <div className="navbar-container-mobile d-lg-flex d-flex align-items-center justify-content-between w-100">
-              <button
-                className="navbar-toggler d-lg-none"
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-controls="navbarNav"
-                aria-expanded={mobileMenuOpen}
-                aria-label="Toggle navigation"
-              >
-                <span className="navbar-toggler-icon"></span>
-              </button>
+              <div className="mobile-right-controls d-lg-none" ref={mobileDropdownRef}>
+                {/* Mobile Notification Bell beside Hamburger */}
+                <div
+                  className="notification-bell"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsDropdownOpen((prev) => !prev);
+                  }}
+                  title="Notifications"
+                  role="button"
+                  aria-label="Notifications"
+                >
+                  <FaRegBell />
+                  {notifications.length > 0 && <div className="notification-badge"></div>}
+
+                  {isDropdownOpen && (
+                    <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <div style={{ padding: '14px 18px', backgroundColor: '#f8f9fa', borderBottom: '1px solid #eaeaea', fontWeight: 'bold', color: '#003c75' }}>
+                        Notifications
+                      </div>
+                      <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
+                        {notifications.length === 0 ? (
+                          <div style={{ padding: '24px 18px', textAlign: 'center', color: '#888', fontSize: '0.88rem' }}>
+                            No new notifications
+                          </div>
+                        ) : (
+                          notifications.map(notif => (
+                            <div key={notif._id} style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9', textAlign: 'left' }}>
+                              <h6 style={{ margin: '0 0 4px 0', fontSize: '0.9rem', fontWeight: 'bold', color: '#00529e' }}>{notif.title}</h6>
+                              <p style={{ margin: 0, fontSize: '0.82rem', color: '#555', lineHeight: '1.4' }}>{notif.message}</p>
+                              <small style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: '#999' }}>
+                                {new Date(notif.createdAt).toLocaleDateString()}
+                              </small>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  className="navbar-toggler"
+                  type="button"
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    setMobileMenuOpen(!mobileMenuOpen);
+                  }}
+                  aria-controls="navbarNav"
+                  aria-expanded={mobileMenuOpen}
+                  aria-label="Toggle navigation"
+                >
+                  <span className="navbar-toggler-icon"></span>
+                </button>
+              </div>
 
               <a
                 className="navbar-brand aarav-brand"

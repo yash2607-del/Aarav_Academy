@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
 import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaPaperPlane } from 'react-icons/fa';
+import { toast } from 'react-toastify';
 import './Contact.css';
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xkoeenvy';
+
+const validatePhoneNumber = (phone) => {
+  const cleaned = phone.replace(/[\s\-()]/g, '');
+  const normalized = cleaned.replace(/^(\+91|91(?=\d{10})|0(?=\d{10}))/, '');
+  if (!/^[6-9]\d{9}$/.test(normalized)) {
+    return { valid: false, normalized };
+  }
+  if (/^(\d)\1{9}$/.test(normalized)) {
+    return { valid: false, normalized };
+  }
+  return { valid: true, normalized };
+};
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -14,21 +27,62 @@ const Contact = () => {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    if (name === 'phone') {
+      // Allow only digits, +, spaces, and hyphens
+      const filtered = value.replace(/[^0-9+\-\s]/g, '');
+      setFormData((prev) => ({ ...prev, phone: filtered }));
+      if (phoneError) {
+        const { valid } = validatePhoneNumber(filtered);
+        if (valid || filtered.trim() === '') {
+          setPhoneError('');
+        }
+      }
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName) {
+      toast.error('Please enter your name.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
+
+    const { valid: isValidPhone, normalized: normalizedPhone } = validatePhoneNumber(formData.phone);
+    if (!isValidPhone) {
+      const msg = 'Please enter a valid 10-digit mobile number (e.g., 9876543210).';
+      setPhoneError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (!formData.grade) {
+      toast.error('Please select a grade/class.');
+      return;
+    }
+
+    setPhoneError('');
     setIsLoading(true);
-    setError('');
-    setSuccess(false);
 
     try {
       const response = await fetch(FORMSPREE_ENDPOINT, {
@@ -38,19 +92,19 @@ const Contact = () => {
           'Accept': 'application/json',
         },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: `+91 ${normalizedPhone}`,
           class: formData.grade,
-          message: formData.message,
-          _subject: `New Query from ${formData.name} - Aarav Academy`,
+          message: trimmedMessage,
+          _subject: `New Query from ${trimmedName} - Aarav Academy`,
         }),
       });
 
       const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        setSuccess(true);
+        toast.success("Query sent successfully! We'll contact you soon.");
         setFormData({
           name: '',
           email: '',
@@ -58,20 +112,15 @@ const Contact = () => {
           grade: '',
           message: ''
         });
-        
-        // Hide success message after 5 seconds
-        setTimeout(() => {
-          setSuccess(false);
-        }, 5000);
       } else {
         const errorMessage = Array.isArray(data.errors) && data.errors.length > 0
           ? data.errors.map((err) => err.message).join(', ')
           : data.error || data.message || 'Failed to send query. Please try again.';
-        setError(errorMessage);
+        toast.error(errorMessage);
       }
     } catch (err) {
       console.error('Error submitting form:', err);
-      setError('Network error. Please check your connection and try again.');
+      toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -81,8 +130,8 @@ const Contact = () => {
     <section className="contact" id="contact">
       <div className="contact-container">
         <div className="section-header text-center">
-          <h1 className="section-title fw-bold" style= {{color: '#276eb9' }}>Get In Touch</h1>
-          <h6 className="section-description" style= {{color: '#276eb9' }} >
+          <h1 className="section-title fw-bold" style={{ color: '#276eb9' }}>Get In Touch</h1>
+          <h6 className="section-description" style={{ color: '#276eb9' }}>
             Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
           </h6>
         </div>
@@ -118,34 +167,8 @@ const Contact = () => {
           </div>
 
           <div className="contact-form-wrapper">
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form className="contact-form" onSubmit={handleSubmit} noValidate>
               <h3>Send Us a Query</h3>
-              
-              {error && (
-                <div style={{
-                  padding: '12px',
-                  marginBottom: '15px',
-                  backgroundColor: '#fee',
-                  color: '#c33',
-                  borderRadius: '8px',
-                  textAlign: 'center'
-                }}>
-                  {error}
-                </div>
-              )}
-              
-              {success && (
-                <div style={{
-                  padding: '12px',
-                  marginBottom: '15px',
-                  backgroundColor: '#e8f5e9',
-                  color: '#2e7d32',
-                  borderRadius: '8px',
-                  textAlign: 'center'
-                }}>
-                  ✓ Query sent successfully! We'll contact you soon.
-                </div>
-              )}
               
               <div className="form-group">
                 <input
@@ -171,11 +194,19 @@ const Contact = () => {
                 <input
                   type="tel"
                   name="phone"
-                  placeholder="Your Phone Number *"
+                  inputMode="numeric"
+                  maxLength={15}
+                  placeholder="Your Phone Number * (10 digits)"
                   value={formData.phone}
                   onChange={handleChange}
+                  style={phoneError ? { borderColor: '#dc3545' } : undefined}
                   required
                 />
+                {phoneError && (
+                  <small style={{ color: '#dc3545', display: 'block', marginTop: '6px', fontSize: '0.82rem' }}>
+                    {phoneError}
+                  </small>
+                )}
               </div>
               <div className="form-group">
                 <select

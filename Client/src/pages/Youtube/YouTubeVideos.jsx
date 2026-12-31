@@ -65,28 +65,45 @@ const YouTubeVideos = () => {
   }
 
   return (
-    <section id="youtube-videos" className="py-5" style={{ 
-      background: '#FFFFFF',
-      position: 'relative',
-      marginTop: '2rem',
-        paddingTop: '2rem'
-    }}>
-      <div className="container py-4">
+    <section id="youtube-videos" className="youtube-section">
+      <div className="container youtube-inner">
         {/* Title */}
-        <div className="text-center mb-5">
-          <h2 className="fw-bold" style={{
-            color: '#276eb9',
-            fontFamily: '"Playfair Display", "Georgia", serif',
-            fontSize: '3rem',
-            letterSpacing: '-0.02em',
-            textTransform: 'uppercase',
-            fontWeight: '800'
-          }}>
+        <div className="text-center youtube-heading-wrap">
+          <h2 className="fw-bold youtube-section-title">
             Our YouTube Videos
           </h2>
         </div>
 
         <style>{`
+          .youtube-section {
+            background: #FFFFFF;
+            position: relative;
+            padding: 3.5rem 0;
+          }
+          .youtube-inner {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+          }
+          .youtube-heading-wrap {
+            margin-bottom: 2.75rem;
+          }
+          .youtube-section-title {
+            color: #276eb9;
+            font-family: "Playfair Display", "Georgia", serif;
+            font-size: clamp(1.65rem, 5vw, 3rem);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 0;
+          }
+          @media (max-width: 767.98px) {
+            .youtube-section {
+              padding: 1.4rem 0 2.5rem;
+            }
+            .youtube-heading-wrap {
+              margin-bottom: 1.5rem;
+            }
+          }
           .video-card-reveal {
             opacity: 0;
             transform: translateY(32px) scale(0.96);
