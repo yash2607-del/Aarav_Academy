@@ -645,7 +645,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     setCameraStatus('requesting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 240 }, height: { ideal: 180 } },
+        video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
         audio: false,
       });
       if (hasSubmittedRef.current) {
@@ -820,6 +820,15 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       registerViolation('Window focus lost / switching apps is not allowed!');
     };
 
+    // Detect 3-finger swipe screenshot gestures on Android phones immediately before capture completes
+    const handleTouchStart = (e) => {
+      if (e.touches && e.touches.length >= 3) {
+        e.preventDefault();
+        triggerBlackout('Screenshot gesture detected and blocked! Unfair means will lead to disqualification.', 3000);
+        registerViolation('Multi-finger screenshot gesture detected!');
+      }
+    };
+
     document.addEventListener('copy', blockCopyPaste);
     document.addEventListener('cut', blockCopyPaste);
     document.addEventListener('paste', blockCopyPaste);
@@ -828,6 +837,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     window.addEventListener('keyup', handleKeyUp, true);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
+    document.addEventListener('touchstart', handleTouchStart, { passive: false, capture: true });
 
     return () => {
       document.removeEventListener('copy', blockCopyPaste);
@@ -838,6 +848,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       window.removeEventListener('keyup', handleKeyUp, true);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
+      document.removeEventListener('touchstart', handleTouchStart, true);
       if (blackoutTimerRef.current) {
         window.clearTimeout(blackoutTimerRef.current);
       }
@@ -1335,8 +1346,8 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
 
         .proctor-video-wrap {
           width: 100%;
-          aspect-ratio: 16 / 10;
-          border-radius: 10px;
+          aspect-ratio: 4 / 3;
+          border-radius: 12px;
           overflow: hidden;
           background: #0f172a;
           border: 1.5px solid #cbd5e1;
@@ -1349,8 +1360,32 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
           width: 100%;
           height: 100%;
           object-fit: cover;
+          object-position: center;
           transform: scaleX(-1);
           display: block;
+        }
+
+        .exam-watermark-layer {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          overflow: hidden;
+          z-index: 1;
+          display: flex;
+          flex-wrap: wrap;
+          align-content: space-around;
+          justify-content: space-around;
+          opacity: 0.055;
+        }
+
+        .exam-watermark-text {
+          transform: rotate(-24deg);
+          font-size: 0.85rem;
+          font-weight: 800;
+          color: #00264d;
+          white-space: nowrap;
+          padding: 1.4rem 1.2rem;
+          letter-spacing: 0.6px;
         }
 
         .exam-topbar {
@@ -1447,11 +1482,18 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
         }
 
         .exam-question-card {
+          position: relative;
+          overflow: hidden;
           background: #ffffff;
           border-radius: 18px;
           padding: 1.85rem 2rem;
           box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
           border: 1px solid #e2e8f0;
+        }
+
+        .exam-question-card > *:not(.exam-watermark-layer) {
+          position: relative;
+          z-index: 2;
         }
 
         .exam-progress-track {
@@ -1813,18 +1855,19 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
+            gap: 0.85rem;
             margin-top: 0.75rem;
-            padding-top: 0.7rem;
+            padding-top: 0.75rem;
           }
           .proctor-cam-header {
             flex-direction: column;
             align-items: flex-start;
-            gap: 0.2rem;
+            gap: 0.25rem;
             margin-bottom: 0;
           }
           .proctor-video-wrap {
-            width: 92px;
+            width: 165px;
+            aspect-ratio: 4 / 3;
             flex-shrink: 0;
           }
           .palette-grid {
@@ -1932,6 +1975,14 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       <main className="exam-body">
         {/* Question Area */}
         <section className="exam-question-card">
+          <div className="exam-watermark-layer" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, wIdx) => (
+              <span key={wIdx} className="exam-watermark-text">
+                {student.name} &bull; {student.phone} &bull; Aarav Academy
+              </span>
+            ))}
+          </div>
+
           <div className="exam-progress-track">
             <div className="exam-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
@@ -1986,16 +2037,25 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
                 <span>Clear</span>
               </button>
 
-              <button
-                type="button"
-                className="exam-btn-primary"
-                onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
-                disabled={currentIndex === questions.length - 1}
-                style={currentIndex === questions.length - 1 ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
-              >
-                <span>Save &amp; Next</span>
-                <FaChevronRight />
-              </button>
+              {currentIndex < questions.length - 1 ? (
+                <button
+                  type="button"
+                  className="exam-btn-primary"
+                  onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
+                >
+                  <span>Save &amp; Next</span>
+                  <FaChevronRight />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="exam-btn-primary"
+                  onClick={() => setShowConfirmModal(true)}
+                >
+                  <FaPaperPlane />
+                  <span>Submit Test</span>
+                </button>
+              )}
             </div>
           </div>
         </section>
