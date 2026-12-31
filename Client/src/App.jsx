@@ -27,18 +27,24 @@ import { SELECTED_CLASS_KEY } from './services/googleSheetService'
 // Removed Lenis/GSAP to disable smooth-scrolling/scroll-trigger animations
 
 function App() {
-  const [currentView, setCurrentView] = useState(() => {
-    // Get saved view from localStorage or default to 'home'
-    return localStorage.getItem('currentView') || 'home'
-  })
+  // Always start on the Home page on every visit or refresh
+  const [currentView, setCurrentView] = useState('home')
   const [selectedScholarshipClass, setSelectedScholarshipClass] = useState(() => {
     return sessionStorage.getItem(SELECTED_CLASS_KEY) || ''
   })
 
-  // Save currentView to localStorage whenever it changes and scroll to top
+  // Prevent browser scroll restoration & clear any previously saved sub-page so every visit starts at the Hero section
   useEffect(() => {
-    localStorage.setItem('currentView', currentView);
-    window.scrollTo(0, 0);
+    localStorage.removeItem('currentView')
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    window.scrollTo(0, 0)
+  }, [])
+
+  // Scroll to top whenever the active view changes
+  useEffect(() => {
+    window.scrollTo(0, 0)
   }, [currentView])
 
   const isStandaloneView =
