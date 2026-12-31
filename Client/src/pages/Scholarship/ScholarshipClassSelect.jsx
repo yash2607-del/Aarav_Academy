@@ -514,7 +514,7 @@ const ScholarshipClassSelect = ({ onBackToRegister, onStartExam }) => {
 
       <button type="button" className="class-back-btn" onClick={onBackToRegister}>
         <FaArrowLeft />
-        <span>Edit Details</span>
+        <span>Back to Home</span>
       </button>
 
       <div className="class-layout">

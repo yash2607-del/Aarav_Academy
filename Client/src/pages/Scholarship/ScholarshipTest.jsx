@@ -33,15 +33,17 @@ import {
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 const MAX_VIOLATIONS = 8;
 
-// Scholarship eligibility tiers based on score percentage (works for 25, 50, or any number of questions; max 70% if all correct)
+// Scholarship eligibility tiers based on score percentage = Math.round((correct / total) * 100)
+// Below 20% = Not Eligible | 20–29% = 15% | 30–49% = 25% | 50–59% = 35% | 60–69% = 50% | 70–79% = 60% | 80–89% = 70% | 90–100% = 80% (max)
 const getScholarshipEligibility = (percentage) => {
-  if (percentage === 100) return { eligible: true, percent: 70, label: '70% Scholarship' };
-  if (percentage >= 90) return { eligible: true, percent: 60, label: '60% Scholarship' };
-  if (percentage >= 80) return { eligible: true, percent: 50, label: '50% Scholarship' };
-  if (percentage >= 70) return { eligible: true, percent: 35, label: '35% Scholarship' };
-  if (percentage >= 60) return { eligible: true, percent: 25, label: '25% Scholarship' };
-  if (percentage >= 50) return { eligible: true, percent: 15, label: '15% Scholarship' };
-  return { eligible: false, percent: 0, label: 'No Scholarship' };
+  if (percentage >= 90) return { eligible: true, percent: 80, label: '80% Scholarship' };
+  if (percentage >= 80) return { eligible: true, percent: 70, label: '70% Scholarship' };
+  if (percentage >= 70) return { eligible: true, percent: 60, label: '60% Scholarship' };
+  if (percentage >= 60) return { eligible: true, percent: 50, label: '50% Scholarship' };
+  if (percentage >= 50) return { eligible: true, percent: 35, label: '35% Scholarship' };
+  if (percentage >= 30) return { eligible: true, percent: 25, label: '25% Scholarship' };
+  if (percentage >= 20) return { eligible: true, percent: 15, label: '15% Scholarship' };
+  return { eligible: false, percent: 0, label: 'Not Eligible' };
 };
 
 const ConfettiPopper = () => {
@@ -506,36 +508,56 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       let correct = 0;
       let wrong = 0;
       let unanswered = 0;
+      const subjectStats = {};
 
       questions.forEach((q, idx) => {
+        const subj = q.subject || 'General';
+        if (!subjectStats[subj]) {
+          subjectStats[subj] = { correct: 0, attempted: 0, total: 0 };
+        }
+        subjectStats[subj].total += 1;
+
         const selected = answers[idx];
         if (selected === undefined) {
           unanswered += 1;
-        } else if (selected === q.correctAnswer) {
-          correct += 1;
         } else {
-          wrong += 1;
+          subjectStats[subj].attempted += 1;
+          if (selected === q.correctAnswer) {
+            correct += 1;
+            subjectStats[subj].correct += 1;
+          } else {
+            wrong += 1;
+          }
         }
       });
 
+      const formatSubjectScore = (subjName) => {
+        const st = subjectStats[subjName];
+        return st ? `${st.correct}/${st.total}` : '0/0';
+      };
+
       const total = questions.length;
+      const attempted = total - unanswered;
       const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
       const scholarship = getScholarshipEligibility(percentage);
 
       const summary = {
         total,
-        attempted: total - unanswered,
+        attempted,
         correct,
         wrong,
         unanswered,
         percentage,
         scholarship,
+        subjectStats,
       };
 
       setResultSummary(summary);
       setIsSubmitted(true);
       setShowConfirmModal(false);
       exitBrowserFullscreen();
+      sessionStorage.removeItem(ACTIVE_STUDENT_KEY);
+      sessionStorage.removeItem(SELECTED_CLASS_KEY);
 
       if (autoSubmitted) {
         toast.info('Time is up! Your Scholarship Test has been submitted automatically.');
@@ -555,10 +577,19 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
           city: student.city,
           session: '2027',
           testClass: classInfo?.label || classId,
-          score: correct,
+          attemptedQuestions: `${attempted}/${total}`,
+          score: `${correct}/${total}`,
+          correctCount: correct,
+          incorrectCount: wrong,
+          unansweredCount: unanswered,
           totalQuestions: total,
           percentage: `${percentage}%`,
           scholarship: scholarship.label,
+          mathScore: formatSubjectScore('Mathematics'),
+          scienceScore: formatSubjectScore('Science'),
+          englishScore: formatSubjectScore('English'),
+          hindiScore: formatSubjectScore('Hindi'),
+          socialScienceScore: formatSubjectScore('Social Science'),
           violations: violationsRef.current,
         });
       }
@@ -591,10 +622,14 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     setIsSubmitted(true);
     stopCamera();
     exitBrowserFullscreen();
+    sessionStorage.removeItem(ACTIVE_STUDENT_KEY);
+    sessionStorage.removeItem(SELECTED_CLASS_KEY);
 
     toast.error('You have violated the test rules and you are disqualified.');
 
     if (student) {
+      const total = questions.length;
+      const attempted = Object.keys(answers).length;
       await saveStudentToGoogleSheet({
         action: 'result',
         name: student.name,
@@ -606,14 +641,23 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
         city: student.city,
         session: '2027',
         testClass: classInfo?.label || classId,
-        score: 0,
-        totalQuestions: questions.length,
+        attemptedQuestions: `${attempted}/${total}`,
+        score: `0/${total}`,
+        correctCount: 0,
+        incorrectCount: 0,
+        unansweredCount: total - attempted,
+        totalQuestions: total,
         percentage: '0%',
         scholarship: 'Disqualified',
+        mathScore: '0/9',
+        scienceScore: '0/9',
+        englishScore: '0/9',
+        hindiScore: '0/9',
+        socialScienceScore: '0/9',
         violations: violationsRef.current,
       });
     }
-  }, [stopCamera, student, classInfo, classId, questions.length]);
+  }, [stopCamera, student, classInfo, classId, questions.length, answers]);
 
   const registerViolation = useCallback(
     (reason) => {
@@ -1152,7 +1196,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
           >
             {scholarship?.eligible
               ? `You got ${scholarship.percent}% Scholarship!`
-              : 'Thank you for participating in the Scholarship Test.'}
+              : 'You are not eligible for a scholarship.'}
           </p>
 
           <div className="result-stats-grid">

@@ -15,6 +15,8 @@ import logoImg from '../../assets/logo/logo_nobg.png';
 import studentsBg from '../../assets/hero/about_us.png';
 import {
   saveStudentToGoogleSheet,
+  hasStudentAlreadyRegisteredLocally,
+  markStudentRegisteredLocally,
   ACTIVE_STUDENT_KEY,
 } from '../../services/googleSheetService';
 
@@ -34,11 +36,16 @@ const validateField = (fieldName, value) => {
   const trimmed = (value || '').trim();
 
   switch (fieldName) {
-    case 'name': {
-      if (!trimmed) return 'Student full name is required.';
-      if (trimmed.length < 2) return 'Name must be at least 2 characters.';
-      if (!/^[A-Za-z.\s]+$/.test(trimmed)) return 'Name should contain only letters and spaces.';
-      if ((trimmed.match(/[A-Za-z]/g) || []).length < 2) return 'Please enter a valid full name.';
+    case 'firstName': {
+      if (!trimmed) return 'First name is required.';
+      if (trimmed.length < 2) return 'First name must be at least 2 letters.';
+      if (!/^[A-Za-z]+$/.test(trimmed)) return 'First name should contain only letters (no spaces).';
+      return '';
+    }
+    case 'lastName': {
+      if (!trimmed) return 'Last name is required.';
+      if (trimmed.length < 2) return 'Last name must be at least 2 letters.';
+      if (!/^[A-Za-z]+$/.test(trimmed)) return 'Last name should contain only letters (no spaces).';
       return '';
     }
     case 'parentName': {
@@ -72,7 +79,7 @@ const validateField = (fieldName, value) => {
       return '';
     }
     case 'city': {
-      if (!trimmed) return '';
+      if (!trimmed) return 'Area / City is required.';
       if (trimmed.length < 2 || !/[A-Za-z]{2,}/.test(trimmed)) {
         return 'Please enter a valid area or city name.';
       }
@@ -88,8 +95,10 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(ACTIVE_STUDENT_KEY) || 'null');
       if (saved) {
+        const parts = String(saved.name || '').trim().split(/\s+/);
         return {
-          name: saved.name || '',
+          firstName: saved.firstName || parts[0] || '',
+          lastName: saved.lastName || parts.slice(1).join(' ') || '',
           parentName: saved.parentName || '',
           email: saved.email || '',
           phone: saved.rawPhone || '',
@@ -102,7 +111,8 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
       // ignore invalid session data
     }
     return {
-      name: '',
+      firstName: '',
+      lastName: '',
       parentName: '',
       email: '',
       phone: '',
@@ -121,7 +131,9 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
 
     if (name === 'phone') {
       nextValue = value.replace(/[^0-9+\-\s]/g, '');
-    } else if (name === 'name' || name === 'parentName') {
+    } else if (name === 'firstName' || name === 'lastName') {
+      nextValue = value.replace(/[^A-Za-z]/g, '');
+    } else if (name === 'parentName') {
       nextValue = value.replace(/[^A-Za-z.\s]/g, '');
     }
 
@@ -142,7 +154,7 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const fieldsToValidate = ['name', 'parentName', 'email', 'phone', 'school', 'currentClass', 'city'];
+    const fieldsToValidate = ['firstName', 'lastName', 'parentName', 'email', 'phone', 'school', 'currentClass', 'city'];
     const nextErrors = {};
     let firstError = '';
 
@@ -161,12 +173,30 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
       return;
     }
 
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const fullName = `${firstName} ${lastName}`;
     const { normalized: normalizedPhone } = validatePhoneNumber(formData.phone);
+
+    // Block repeat attempts locally on this browser
+    if (
+      hasStudentAlreadyRegisteredLocally({
+        name: fullName,
+        email: formData.email.trim(),
+        phone: normalizedPhone,
+      })
+    ) {
+      toast.error('This student has already taken/registered for the Scholarship Test and cannot attempt it again.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     const studentRecord = {
       action: 'register',
-      name: formData.name.trim(),
+      firstName,
+      lastName,
+      name: fullName,
       parentName: formData.parentName.trim(),
       email: formData.email.trim(),
       phone: `+91 ${normalizedPhone}`,
@@ -179,6 +209,25 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
 
     try {
       const result = await saveStudentToGoogleSheet(studentRecord);
+
+      if (result.duplicate) {
+        markStudentRegisteredLocally({
+          name: studentRecord.name,
+          email: studentRecord.email,
+          phone: normalizedPhone,
+        });
+        toast.error(
+          result.message ||
+            'This student has already registered for the Scholarship Test and cannot take it again.'
+        );
+        return;
+      }
+
+      markStudentRegisteredLocally({
+        name: studentRecord.name,
+        email: studentRecord.email,
+        phone: normalizedPhone,
+      });
       sessionStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(studentRecord));
 
       if (result.ok) {
@@ -603,22 +652,41 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
         <form onSubmit={handleSubmit} noValidate>
           <div className="row g-2">
             <div className="col-md-6">
-              <label className="reg-field-label">Student Full Name *</label>
+              <label className="reg-field-label">First Name *</label>
               <div className="reg-input-wrap">
                 <FaUser className="reg-input-icon" />
                 <input
                   type="text"
-                  name="name"
-                  maxLength={60}
-                  className={`reg-input ${errors.name ? 'input-invalid' : ''}`}
-                  placeholder="Enter full name"
-                  value={formData.name}
+                  name="firstName"
+                  maxLength={30}
+                  className={`reg-input ${errors.firstName ? 'input-invalid' : ''}`}
+                  placeholder="Enter first name"
+                  value={formData.firstName}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   required
                 />
               </div>
-              {errors.name && <small className="reg-field-error">{errors.name}</small>}
+              {errors.firstName && <small className="reg-field-error">{errors.firstName}</small>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="reg-field-label">Last Name *</label>
+              <div className="reg-input-wrap">
+                <FaUser className="reg-input-icon" />
+                <input
+                  type="text"
+                  name="lastName"
+                  maxLength={30}
+                  className={`reg-input ${errors.lastName ? 'input-invalid' : ''}`}
+                  placeholder="Enter last name"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  required
+                />
+              </div>
+              {errors.lastName && <small className="reg-field-error">{errors.lastName}</small>}
             </div>
 
             <div className="col-md-6">
@@ -638,25 +706,6 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
                 />
               </div>
               {errors.parentName && <small className="reg-field-error">{errors.parentName}</small>}
-            </div>
-
-            <div className="col-md-6">
-              <label className="reg-field-label">Email Address *</label>
-              <div className="reg-input-wrap">
-                <FaEnvelope className="reg-input-icon" />
-                <input
-                  type="email"
-                  name="email"
-                  maxLength={100}
-                  className={`reg-input ${errors.email ? 'input-invalid' : ''}`}
-                  placeholder="student@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                />
-              </div>
-              {errors.email && <small className="reg-field-error">{errors.email}</small>}
             </div>
 
             <div className="col-md-6">
@@ -680,22 +729,22 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
             </div>
 
             <div className="col-md-6">
-              <label className="reg-field-label">School Name *</label>
+              <label className="reg-field-label">Email Address *</label>
               <div className="reg-input-wrap">
-                <FaSchool className="reg-input-icon" />
+                <FaEnvelope className="reg-input-icon" />
                 <input
-                  type="text"
-                  name="school"
+                  type="email"
+                  name="email"
                   maxLength={100}
-                  className={`reg-input ${errors.school ? 'input-invalid' : ''}`}
-                  placeholder="Enter school name"
-                  value={formData.school}
+                  className={`reg-input ${errors.email ? 'input-invalid' : ''}`}
+                  placeholder="student@example.com"
+                  value={formData.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   required
                 />
               </div>
-              {errors.school && <small className="reg-field-error">{errors.school}</small>}
+              {errors.email && <small className="reg-field-error">{errors.email}</small>}
             </div>
 
             <div className="col-md-6">
@@ -721,8 +770,27 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
               {errors.currentClass && <small className="reg-field-error">{errors.currentClass}</small>}
             </div>
 
-            <div className="col-12">
-              <label className="reg-field-label">Area / City*</label>
+            <div className="col-md-6">
+              <label className="reg-field-label">School Name *</label>
+              <div className="reg-input-wrap">
+                <FaSchool className="reg-input-icon" />
+                <input
+                  type="text"
+                  name="school"
+                  maxLength={100}
+                  className={`reg-input ${errors.school ? 'input-invalid' : ''}`}
+                  placeholder="Enter school name"
+                  value={formData.school}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  required
+                />
+              </div>
+              {errors.school && <small className="reg-field-error">{errors.school}</small>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="reg-field-label">Area / City *</label>
               <div className="reg-input-wrap">
                 <FaMapMarkerAlt className="reg-input-icon" />
                 <input

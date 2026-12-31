@@ -109,7 +109,7 @@ function App() {
 
       {currentView === 'scholarship-class' && (
         <ScholarshipClassSelect
-          onBackToRegister={() => setCurrentView('scholarship-register')}
+          onBackToRegister={() => setCurrentView('home')}
           onStartExam={(classId) => {
             setSelectedScholarshipClass(classId)
             setCurrentView('scholarship-test')
