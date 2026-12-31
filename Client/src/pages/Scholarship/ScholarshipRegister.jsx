@@ -178,14 +178,17 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
     const fullName = `${firstName} ${lastName}`;
     const { normalized: normalizedPhone } = validatePhoneNumber(formData.phone);
 
+    const identityPayload = {
+      firstName,
+      name: fullName,
+      parentName: formData.parentName.trim(),
+      currentClass: formData.currentClass,
+      email: formData.email.trim(),
+      phone: normalizedPhone,
+    };
+
     // Block repeat attempts locally on this browser
-    if (
-      hasStudentAlreadyRegisteredLocally({
-        name: fullName,
-        email: formData.email.trim(),
-        phone: normalizedPhone,
-      })
-    ) {
+    if (hasStudentAlreadyRegisteredLocally(identityPayload)) {
       toast.error('This student has already taken/registered for the Scholarship Test and cannot attempt it again.');
       return;
     }
@@ -211,11 +214,7 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
       const result = await saveStudentToGoogleSheet(studentRecord);
 
       if (result.duplicate) {
-        markStudentRegisteredLocally({
-          name: studentRecord.name,
-          email: studentRecord.email,
-          phone: normalizedPhone,
-        });
+        markStudentRegisteredLocally(identityPayload);
         toast.error(
           result.message ||
             'This student has already registered for the Scholarship Test and cannot take it again.'
@@ -223,11 +222,7 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
         return;
       }
 
-      markStudentRegisteredLocally({
-        name: studentRecord.name,
-        email: studentRecord.email,
-        phone: normalizedPhone,
-      });
+      markStudentRegisteredLocally(identityPayload);
       sessionStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(studentRecord));
 
       if (result.ok) {
