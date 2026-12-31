@@ -33,12 +33,48 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024 } // 2MB limit
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URL || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/aarav-academy', {
-  family: 4
-})
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+// Serverless-safe cached MongoDB connection (retries cleanly if a previous attempt failed)
+let cachedDbPromise = null;
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+  if (!cachedDbPromise) {
+    const uri =
+      process.env.MONGODB_URL ||
+      process.env.MONGODB_URI ||
+      'mongodb://127.0.0.1:27017/aarav-academy';
+
+    cachedDbPromise = mongoose
+      .connect(uri, {
+        family: 4,
+        serverSelectionTimeoutMS: 8000,
+        bufferCommands: false,
+      })
+      .then((conn) => {
+        console.log('Connected to MongoDB');
+        return conn;
+      })
+      .catch((err) => {
+        cachedDbPromise = null;
+        console.error('MongoDB connection error:', err.message);
+        throw err;
+      });
+  }
+  return cachedDbPromise;
+}
+
+// Ensure DB is connected before any /api route (except /api/auth which doesn't need DB)
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/auth') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(500).json({ error: 'Database connection failed', details: err.message });
+  }
+});
 
 // Root route
 app.get('/', (req, res) => {
