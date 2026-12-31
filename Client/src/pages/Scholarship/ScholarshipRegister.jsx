@@ -187,12 +187,6 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
       phone: normalizedPhone,
     };
 
-    // Block repeat attempts locally on this browser
-    if (hasStudentAlreadyRegisteredLocally(identityPayload)) {
-      toast.error('This student has already taken/registered for the Scholarship Test and cannot attempt it again.');
-      return;
-    }
-
     setIsSubmitting(true);
 
     const studentRecord = {
@@ -211,10 +205,11 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
     };
 
     try {
+      // Verify directly against the live Google Sheet (single source of truth).
+      // Any record deleted from Google Sheets is immediately cleared and never fetched from stale local cache.
       const result = await saveStudentToGoogleSheet(studentRecord);
 
       if (result.duplicate) {
-        markStudentRegisteredLocally(identityPayload);
         toast.error(
           result.message ||
             'This student has already registered for the Scholarship Test and cannot take it again.'
@@ -222,19 +217,21 @@ const ScholarshipRegister = ({ onBackToHome, onRegistered }) => {
         return;
       }
 
-      markStudentRegisteredLocally(identityPayload);
-      sessionStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(studentRecord));
-
-      if (result.ok) {
-        toast.success('Registration successful! Choose your test class to begin.');
-        if (typeof onRegistered === 'function') {
-          onRegistered(studentRecord);
+      if (!result.syncedToSheet) {
+        // Offline / sheet unreachable fallback only
+        if (hasStudentAlreadyRegisteredLocally(identityPayload)) {
+          toast.error('This student has already taken/registered for the Scholarship Test and cannot attempt it again.');
+          return;
         }
-      } else {
+        markStudentRegisteredLocally(identityPayload);
         toast.error('Could not sync to Google Sheet, but proceeding to test.');
-        if (typeof onRegistered === 'function') {
-          onRegistered(studentRecord);
-        }
+      } else {
+        toast.success('Registration successful! Choose your test class to begin.');
+      }
+
+      sessionStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(studentRecord));
+      if (typeof onRegistered === 'function') {
+        onRegistered(studentRecord);
       }
     } catch (err) {
       console.error('Scholarship registration error:', err);

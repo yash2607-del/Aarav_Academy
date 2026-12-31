@@ -7,10 +7,17 @@ export const GOOGLE_SHEET_WEBAPP_URL =
   import.meta.env.VITE_GOOGLE_SHEET_URL ||
   'https://script.google.com/macros/s/AKfycbxHEK59hSseoW0fk0QmrPNaC8VO4RoGdVJ6gnmYsyhJ4-89HKdA09lGuW1z2wKEstS7dA/exec';
 
-const LOCAL_STORAGE_KEY = 'aarav_scholarship_submissions';
-const TAKEN_STUDENTS_KEY = 'aarav_scholarship_taken_students';
+const LEGACY_KEYS = ['aarav_scholarship_submissions', 'aarav_scholarship_taken_students'];
+const TAKEN_STUDENTS_KEY = 'aarav_scholarship_taken_students_v2';
 export const ACTIVE_STUDENT_KEY = 'aarav_scholarship_active_student';
 export const SELECTED_CLASS_KEY = 'aarav_scholarship_selected_class';
+
+// Clear any stale pre-reset localStorage records so deleted Google Sheet rows are never fetched
+try {
+  LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+} catch {
+  // ignore storage access errors
+}
 
 const normalizeText = (val) =>
   String(val || '')
@@ -103,16 +110,6 @@ export const markStudentRegisteredLocally = ({
   }
 };
 
-const saveLocalBackup = (record) => {
-  try {
-    const existing = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-    existing.push(record);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
-  } catch (err) {
-    console.error('Failed to save local scholarship backup:', err);
-  }
-};
-
 export const saveStudentToGoogleSheet = async (payload) => {
   const safePhone =
     typeof payload.phone === 'string' && payload.phone.trim().startsWith('+')
@@ -125,12 +122,8 @@ export const saveStudentToGoogleSheet = async (payload) => {
     phone: safePhone,
   };
 
-  saveLocalBackup(record);
-
   if (!GOOGLE_SHEET_WEBAPP_URL) {
-    console.warn(
-      'VITE_GOOGLE_SHEET_URL is not configured yet. Student record saved to localStorage backup only.'
-    );
+    console.warn('VITE_GOOGLE_SHEET_URL is not configured yet.');
     return { ok: true, syncedToSheet: false };
   }
 
