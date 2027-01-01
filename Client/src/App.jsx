@@ -23,7 +23,10 @@ import ScholarshipPopup from './components/Scholarship/ScholarshipPopup'
 import ScholarshipRegister from './pages/Scholarship/ScholarshipRegister'
 import ScholarshipClassSelect from './pages/Scholarship/ScholarshipClassSelect'
 import ScholarshipTest from './pages/Scholarship/ScholarshipTest'
-import { SELECTED_CLASS_KEY } from './services/googleSheetService'
+import PracticeRegister from './pages/Practice/PracticeRegister'
+import PracticeSelect from './pages/Practice/PracticeSelect'
+import PracticeTest from './pages/Practice/PracticeTest'
+import { SELECTED_CLASS_KEY, SELECTED_PRACTICE_KEY } from './services/googleSheetService'
 // Removed Lenis/GSAP to disable smooth-scrolling/scroll-trigger animations
 
 function App() {
@@ -31,6 +34,13 @@ function App() {
   const [currentView, setCurrentView] = useState('home')
   const [selectedScholarshipClass, setSelectedScholarshipClass] = useState(() => {
     return sessionStorage.getItem(SELECTED_CLASS_KEY) || ''
+  })
+  const [selectedPractice, setSelectedPractice] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(SELECTED_PRACTICE_KEY) || 'null')
+    } catch {
+      return null
+    }
   })
 
   // Prevent browser scroll restoration & clear any previously saved sub-page so every visit starts at the Hero section
@@ -48,7 +58,9 @@ function App() {
   }, [currentView])
 
   const isStandaloneView =
-    currentView === 'admin' || currentView.startsWith('scholarship-')
+    currentView === 'admin' ||
+    currentView.startsWith('scholarship-') ||
+    currentView.startsWith('practice-')
 
   // Lenis/GSAP removed — no global smooth-scroll or scroll-trigger behavior
 
@@ -60,7 +72,10 @@ function App() {
 
       {currentView === 'home' && (
         <>
-          <ScholarshipPopup onStartTest={() => setCurrentView('scholarship-register')} />
+          <ScholarshipPopup
+            onStartTest={() => setCurrentView('scholarship-register')}
+            onStartPracticeTest={() => setCurrentView('practice-register')}
+          />
           <Hero onNavigate={(view) => setCurrentView(view)} />
           <YouTubeVideos />
           <Stats />
@@ -122,6 +137,32 @@ function App() {
           selectedClassId={selectedScholarshipClass}
           onBackToHome={() => setCurrentView('home')}
           onBackToRegister={() => setCurrentView('scholarship-register')}
+        />
+      )}
+
+      {currentView === 'practice-register' && (
+        <PracticeRegister
+          onBackToHome={() => setCurrentView('home')}
+          onRegistered={() => setCurrentView('practice-select')}
+        />
+      )}
+
+      {currentView === 'practice-select' && (
+        <PracticeSelect
+          onBackToHome={() => setCurrentView('home')}
+          onStartExam={(selection) => {
+            setSelectedPractice(selection)
+            setCurrentView('practice-test')
+          }}
+        />
+      )}
+
+      {currentView === 'practice-test' && (
+        <PracticeTest
+          selectedPractice={selectedPractice}
+          onBackToHome={() => setCurrentView('home')}
+          onBackToRegister={() => setCurrentView('practice-register')}
+          onBackToSelect={() => setCurrentView('practice-select')}
         />
       )}
 

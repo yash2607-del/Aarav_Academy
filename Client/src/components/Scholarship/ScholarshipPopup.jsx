@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { FaArrowRight, FaTimes } from 'react-icons/fa';
 import studentsBg from '../../assets/hero/about_us.png';
 import logoImg from '../../assets/logo/logo_nobg.png';
@@ -6,8 +6,13 @@ import logoImg from '../../assets/logo/logo_nobg.png';
 // Resets on every browser refresh / first visit, while staying dismissed during in-app navigation
 let hasShownOnThisLoad = false;
 
-const ScholarshipPopup = ({ onStartTest }) => {
+const ScholarshipPopup = ({ onStartTest, onStartPracticeTest }) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleClose = useCallback(() => {
+    hasShownOnThisLoad = true;
+    setIsOpen(false);
+  }, []);
 
   useEffect(() => {
     if (!hasShownOnThisLoad) {
@@ -28,18 +33,21 @@ const ScholarshipPopup = ({ onStartTest }) => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
-  const handleClose = () => {
-    hasShownOnThisLoad = true;
-    setIsOpen(false);
-  };
-
-  const handleStart = () => {
+  const handleStartScholarship = () => {
     hasShownOnThisLoad = true;
     setIsOpen(false);
     if (typeof onStartTest === 'function') {
       onStartTest();
+    }
+  };
+
+  const handleStartPractice = () => {
+    hasShownOnThisLoad = true;
+    setIsOpen(false);
+    if (typeof onStartPracticeTest === 'function') {
+      onStartPracticeTest();
     }
   };
 
@@ -64,22 +72,40 @@ const ScholarshipPopup = ({ onStartTest }) => {
           display: flex;
           align-items: flex-start;
           justify-content: center;
-          padding: clamp(4.5rem, 15vh, 8.5rem) 1.25rem 1.25rem;
+          padding: clamp(4.2rem, 11vh, 7rem) 1.25rem 1.5rem;
           overflow-y: auto;
           animation: popupFadeIn 0.28s ease-out;
+        }
+
+        .popup-cards-wrapper {
+          position: relative;
+          width: 100%;
+          max-width: 960px;
+          animation: popupSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .popup-cards-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.35rem;
+          align-items: stretch;
         }
 
         .scholarship-popup-card {
           position: relative;
           width: 100%;
-          max-width: 540px;
-          border-radius: 24px;
+          border-radius: 22px;
           overflow: hidden;
           background: linear-gradient(140deg, #002347 0%, #003c75 48%, #00529e 100%);
           color: #ffffff;
-          box-shadow: 0 28px 70px rgba(0, 16, 40, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.18);
-          animation: popupSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          box-shadow: 0 26px 65px rgba(0, 16, 40, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.18);
           font-family: "Inter", sans-serif;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .scholarship-popup-card.practice-card {
+          background: linear-gradient(140deg, #062847 0%, #0a466e 48%, #0b638f 100%);
         }
 
         .scholarship-popup-bg-img {
@@ -88,7 +114,7 @@ const ScholarshipPopup = ({ onStartTest }) => {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          opacity: 0.25;
+          opacity: 0.24;
           pointer-events: none;
           z-index: 0;
         }
@@ -104,14 +130,14 @@ const ScholarshipPopup = ({ onStartTest }) => {
 
         .scholarship-popup-close {
           position: absolute;
-          top: 16px;
-          right: 16px;
-          z-index: 3;
+          top: 14px;
+          right: 14px;
+          z-index: 5;
           width: 36px;
           height: 36px;
           border-radius: 50%;
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          background: rgba(255, 255, 255, 0.14);
+          border: 1px solid rgba(255, 255, 255, 0.35);
+          background: rgba(0, 25, 55, 0.55);
           color: #ffffff;
           display: flex;
           align-items: center;
@@ -130,17 +156,29 @@ const ScholarshipPopup = ({ onStartTest }) => {
         .scholarship-popup-content {
           position: relative;
           z-index: 2;
-          padding: 2.5rem 2.2rem 2.3rem;
+          padding: 2.15rem 1.85rem 2rem;
           text-align: center;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .scholarship-popup-top {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
         }
 
         .scholarship-popup-logo {
-          width: 68px;
-          height: 68px;
-          margin: 0 auto 1rem;
-          border-radius: 16px;
+          width: 62px;
+          height: 62px;
+          margin: 0 auto 0.9rem;
+          border-radius: 15px;
           background: #ffffff;
-          padding: 7px;
+          padding: 6px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -155,47 +193,47 @@ const ScholarshipPopup = ({ onStartTest }) => {
 
         .scholarship-popup-org {
           font-family: "Poppins", "Inter", sans-serif;
-          font-size: 2.2rem;
+          font-size: 1.9rem;
           font-weight: 800;
           line-height: 1.15;
-          letter-spacing: 1px;
+          letter-spacing: 0.9px;
           text-transform: uppercase;
           color: #ffffff;
-          margin-bottom: 0.35rem;
+          margin-bottom: 0.3rem;
           text-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
         }
 
         .scholarship-popup-title {
           font-family: "Poppins", "Inter", sans-serif;
-          font-size: 1.3rem;
+          font-size: 1.18rem;
           font-weight: 700;
           line-height: 1.25;
-          letter-spacing: 1.8px;
+          letter-spacing: 1.6px;
           text-transform: uppercase;
           color: #bae6fd;
-          margin-bottom: 0.85rem;
+          margin-bottom: 0.8rem;
         }
 
         .scholarship-session-badge {
           display: inline-block;
-          padding: 0.32rem 1rem;
+          padding: 0.3rem 0.95rem;
           border-radius: 50px;
           background: transparent;
           border: 1.5px solid rgba(255, 255, 255, 0.7);
           color: #ffffff;
-          font-size: 0.82rem;
+          font-size: 0.78rem;
           font-weight: 700;
-          letter-spacing: 1.2px;
+          letter-spacing: 1.1px;
           text-transform: uppercase;
-          margin-bottom: 1.1rem;
+          margin-bottom: 1rem;
         }
 
         .scholarship-popup-subtitle {
-          font-size: 0.96rem;
+          font-size: 0.92rem;
           color: rgba(255, 255, 255, 0.88);
           line-height: 1.55;
-          max-width: 420px;
-          margin: 0 auto 1.5rem;
+          max-width: 390px;
+          margin: 0 auto 1.4rem;
         }
 
         .scholarship-start-btn {
@@ -208,7 +246,7 @@ const ScholarshipPopup = ({ onStartTest }) => {
           border-radius: 0;
           background: #ffffff;
           color: #00529e;
-          font-size: 0.9rem;
+          font-size: 0.88rem;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.8px;
@@ -235,86 +273,139 @@ const ScholarshipPopup = ({ onStartTest }) => {
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        @media (max-width: 575.98px) {
+        /* Below desktop/laptop: stack Practice Sheet card below Scholarship Test card */
+        @media (max-width: 991.98px) {
           .scholarship-popup-backdrop {
-            padding: 4.5rem 1rem 1.25rem;
+            padding: 3.8rem 1rem 1.5rem;
+          }
+          .popup-cards-wrapper {
+            max-width: 480px;
+          }
+          .popup-cards-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
           }
           .scholarship-popup-card {
-            max-height: 92vh;
-            overflow-y: auto;
             border-radius: 18px;
           }
           .scholarship-popup-content {
-            padding: 1.85rem 1.2rem 1.65rem;
+            padding: 1.65rem 1.25rem 1.55rem;
           }
           .scholarship-popup-logo {
-            width: 56px;
-            height: 56px;
-            margin-bottom: 0.75rem;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 0.7rem;
           }
           .scholarship-popup-org {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
           }
           .scholarship-popup-title {
-            font-size: 1rem;
-            letter-spacing: 1.3px;
+            font-size: 0.98rem;
+            letter-spacing: 1.2px;
           }
           .scholarship-popup-subtitle {
-            font-size: 0.88rem;
-            margin-bottom: 1.2rem;
+            font-size: 0.85rem;
+            margin-bottom: 1.15rem;
           }
         }
       `}</style>
 
-      <div
-        className="scholarship-popup-card"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          src={studentsBg}
-          alt="Aarav Academy Students"
-          className="scholarship-popup-bg-img"
-        />
-        <div className="scholarship-popup-gradient-overlay" />
-
+      <div className="popup-cards-wrapper" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           className="scholarship-popup-close"
           onClick={handleClose}
-          aria-label="Close scholarship popup"
+          aria-label="Close popup"
         >
           <FaTimes />
         </button>
 
-        <div className="scholarship-popup-content">
-          <div className="scholarship-popup-logo">
-            <img src={logoImg} alt="Aarav Academy Logo" />
+        <div className="popup-cards-grid">
+          {/* Card 1: Scholarship Test */}
+          <div className="scholarship-popup-card">
+            <img
+              src={studentsBg}
+              alt="Aarav Academy Students"
+              className="scholarship-popup-bg-img"
+            />
+            <div className="scholarship-popup-gradient-overlay" />
+
+            <div className="scholarship-popup-content">
+              <div className="scholarship-popup-top">
+                <div className="scholarship-popup-logo">
+                  <img src={logoImg} alt="Aarav Academy Logo" />
+                </div>
+
+                <h2 id="scholarship-popup-title" className="scholarship-popup-org">
+                  Aarav Academy
+                </h2>
+
+                <div className="scholarship-popup-title">
+                  Scholarship Test
+                </div>
+
+                <div className="scholarship-session-badge">
+                  Session 2027
+                </div>
+
+                <p className="scholarship-popup-subtitle">
+                  Showcase your academic talent for <strong>Session 2027</strong> and unlock merit-based scholarships for Classes 6th to 10th.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="scholarship-start-btn"
+                onClick={handleStartScholarship}
+              >
+                <span>Start Now</span>
+                <FaArrowRight />
+              </button>
+            </div>
           </div>
 
-          <h2 id="scholarship-popup-title" className="scholarship-popup-org">
-            Aarav Academy
-          </h2>
+          {/* Card 2: Class 10 Practice Sheet Test */}
+          <div className="scholarship-popup-card practice-card">
+            <img
+              src={studentsBg}
+              alt="Aarav Academy Practice Test"
+              className="scholarship-popup-bg-img"
+            />
+            <div className="scholarship-popup-gradient-overlay" />
 
-          <div className="scholarship-popup-title">
-            Scholarship Test
+            <div className="scholarship-popup-content">
+              <div className="scholarship-popup-top">
+                <div className="scholarship-popup-logo">
+                  <img src={logoImg} alt="Aarav Academy Logo" />
+                </div>
+
+                <h2 className="scholarship-popup-org">
+                  Aarav Academy
+                </h2>
+
+                <div className="scholarship-popup-title">
+                  Practice Sheet Test
+                </div>
+
+                <div className="scholarship-session-badge">
+                  Class 10 &bull; Session 2027
+                </div>
+
+                <p className="scholarship-popup-subtitle">
+                  Strengthen your <strong>Class 10</strong> board exam preparation and test your readiness with curated practice papers.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="scholarship-start-btn"
+                onClick={handleStartPractice}
+              >
+                <span>Start Now</span>
+                <FaArrowRight />
+              </button>
+            </div>
           </div>
-
-          <div className="scholarship-session-badge">
-            Session 2027
-          </div>
-
-          <p className="scholarship-popup-subtitle">
-            Showcase your academic talent for <strong>Session 2027</strong> and unlock merit-based scholarships for Classes 6th to 10th.
-          </p>
-
-          <button
-            type="button"
-            className="scholarship-start-btn"
-            onClick={handleStart}
-          >
-            <span>Start Now</span>
-            <FaArrowRight />
-          </button>
         </div>
       </div>
     </div>

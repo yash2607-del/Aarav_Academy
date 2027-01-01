@@ -7,10 +7,18 @@ export const GOOGLE_SHEET_WEBAPP_URL =
   import.meta.env.VITE_GOOGLE_SHEET_URL ||
   'https://script.google.com/macros/s/AKfycbxHEK59hSseoW0fk0QmrPNaC8VO4RoGdVJ6gnmYsyhJ4-89HKdA09lGuW1z2wKEstS7dA/exec';
 
+// Dedicated Google Apps Script Web App URL for Class 10 Practice Sheet Tests.
+export const PRACTICE_SHEET_WEBAPP_URL =
+  import.meta.env.VITE_PRACTICE_SHEET_URL ||
+  'https://script.google.com/macros/s/AKfycbzoBQXd9VQYDKRV4oaY5c1gFAeWw5kfUfNKM5jBc-4Y0-difxyLGYC6apWN7ksiRinZ/exec';
+
 const LEGACY_KEYS = ['aarav_scholarship_submissions', 'aarav_scholarship_taken_students'];
 const TAKEN_STUDENTS_KEY = 'aarav_scholarship_taken_students_v2';
+const TAKEN_PRACTICE_KEY = 'aarav_practice_taken_tests_v1';
 export const ACTIVE_STUDENT_KEY = 'aarav_scholarship_active_student';
 export const SELECTED_CLASS_KEY = 'aarav_scholarship_selected_class';
+export const ACTIVE_PRACTICE_STUDENT_KEY = 'aarav_practice_active_student';
+export const SELECTED_PRACTICE_KEY = 'aarav_practice_selected_test';
 
 // Clear any stale pre-reset localStorage records so deleted Google Sheet rows are never fetched
 try {
@@ -110,26 +118,83 @@ export const markStudentRegisteredLocally = ({
   }
 };
 
+export const hasPracticeTestAttemptedLocally = (candidate) => {
+  try {
+    const taken = JSON.parse(localStorage.getItem(TAKEN_PRACTICE_KEY) || '[]');
+    const targetSubject = normalizeText(candidate.subject);
+    const targetTest = normalizeText(candidate.testName);
+    return taken.some(
+      (entry) =>
+        isSameStudentRecord(entry, candidate) &&
+        normalizeText(entry.subject) === targetSubject &&
+        normalizeText(entry.testName) === targetTest
+    );
+  } catch {
+    return false;
+  }
+};
+
+export const markPracticeTestAttemptedLocally = ({
+  firstName,
+  name,
+  parentName,
+  currentClass,
+  email,
+  phone,
+  subject,
+  testName,
+}) => {
+  try {
+    const taken = JSON.parse(localStorage.getItem(TAKEN_PRACTICE_KEY) || '[]');
+    const record = {
+      firstName: normalizeFirstName(firstName, name),
+      name: normalizeText(name),
+      parentName: normalizeText(parentName),
+      currentClass: normalizeClass(currentClass || 'Class 10'),
+      email: normalizeEmail(email),
+      phone: normalizePhone(phone),
+      subject: normalizeText(subject),
+      testName: normalizeText(testName),
+    };
+    const exists = taken.some(
+      (entry) =>
+        isSameStudentRecord(entry, record) &&
+        normalizeText(entry.subject) === record.subject &&
+        normalizeText(entry.testName) === record.testName
+    );
+    if (!exists) {
+      taken.push(record);
+      localStorage.setItem(TAKEN_PRACTICE_KEY, JSON.stringify(taken));
+    }
+  } catch (err) {
+    console.error('Failed to record practice attempt locally:', err);
+  }
+};
+
 export const saveStudentToGoogleSheet = async (payload) => {
   const safePhone =
     typeof payload.phone === 'string' && payload.phone.trim().startsWith('+')
       ? `'${payload.phone.trim()}`
       : payload.phone;
 
+  const isPractice = payload.sheetName === 'Practice_Tests';
+  const targetUrl = isPractice ? PRACTICE_SHEET_WEBAPP_URL : GOOGLE_SHEET_WEBAPP_URL;
+
   const record = {
     timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    sheetName: isPractice ? 'Practice_Tests' : 'Scholarship_Test',
     ...payload,
     phone: safePhone,
   };
 
-  if (!GOOGLE_SHEET_WEBAPP_URL) {
-    console.warn('VITE_GOOGLE_SHEET_URL is not configured yet.');
+  if (!targetUrl) {
+    console.warn('Google Sheet Web App URL is not configured yet.');
     return { ok: true, syncedToSheet: false };
   }
 
   try {
     // Using text/plain avoids CORS preflight while still allowing us to verify the JSON response
-    const response = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+    const response = await fetch(targetUrl, {
       method: 'POST',
       redirect: 'follow',
       headers: {

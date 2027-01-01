@@ -454,6 +454,9 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
   const [hasEnteredExamOnce, setHasEnteredExamOnce] = useState(false);
   const hasLoggedTestStartRef = useRef(false);
   const hasSubmittedRef = useRef(false);
+  const answersRef = useRef({});
+  const registerViolationRef = useRef(null);
+  const finalizeTestRef = useRef(null);
   const violationsRef = useRef(0);
   const lastViolationAtRef = useRef(0);
   const videoRef = useRef(null);
@@ -643,7 +646,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
 
     if (student) {
       const total = questions.length;
-      const attempted = Object.keys(answers).length;
+      const attempted = Object.keys(answersRef.current).length;
       const res = await saveStudentToGoogleSheet({
         action: 'result',
         firstName: student.firstName,
@@ -683,7 +686,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
         });
       }
     }
-  }, [stopCamera, student, classInfo, classId, questions.length, answers]);
+  }, [stopCamera, student, classInfo, classId, questions.length]);
 
   const registerViolation = useCallback(
     (reason) => {
@@ -704,6 +707,18 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     },
     [disqualifyStudent]
   );
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  useEffect(() => {
+    registerViolationRef.current = registerViolation;
+  }, [registerViolation]);
+
+  useEffect(() => {
+    finalizeTestRef.current = finalizeTest;
+  }, [finalizeTest]);
 
   // Request webcam permission (compulsory; local preview only — nothing is recorded or uploaded)
   const requestCameraPermission = useCallback(async () => {
@@ -729,7 +744,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
         track.onended = () => {
           if (!hasSubmittedRef.current) {
             setCameraStatus('denied');
-            registerViolation('Camera was turned off during the test.');
+            registerViolationRef.current?.('Camera was turned off during the test.');
           }
         };
       });
@@ -743,21 +758,23 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       toast.error('Camera permission is compulsory to take the Scholarship Test.');
       return false;
     }
-  }, [stopCamera, registerViolation]);
+  }, [stopCamera]);
 
   useEffect(() => {
     if (!classId || isSubmitted) {
       stopCamera();
       return;
     }
-
     requestCameraPermission();
+  }, [classId, isSubmitted, requestCameraPermission, stopCamera]);
 
+  // Only stop camera and exit fullscreen when unmounting the exam page completely
+  useEffect(() => {
     return () => {
       stopCamera();
       exitBrowserFullscreen();
     };
-  }, [classId, isSubmitted, requestCameraPermission, stopCamera]);
+  }, [stopCamera]);
 
   // Monitor fullscreen state continuously
   useEffect(() => {
@@ -767,7 +784,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       const currentlyFull = checkIsFullscreen();
       setIsFullscreen(currentlyFull);
       if (!currentlyFull && hasEnteredExamOnce && !hasSubmittedRef.current) {
-        registerViolation('Exiting fullscreen mode is not allowed!');
+        registerViolationRef.current?.('Exiting fullscreen mode is not allowed!');
       }
     };
 
@@ -783,7 +800,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
       document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
     };
-  }, [classId, isSubmitted, fullscreenSupported, hasEnteredExamOnce, registerViolation]);
+  }, [classId, isSubmitted, fullscreenSupported, hasEnteredExamOnce]);
 
   // Track once student has satisfied both compulsory checks (exam officially starts now)
   useEffect(() => {
@@ -982,14 +999,15 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
   }, [classId, isSubmitted, isProctoringReady, registerViolation]);
 
   // Countdown Timer (runs only once compulsory proctoring checks are active)
+  const hasTimeLeft = timeLeft > 0;
   useEffect(() => {
-    if (!classId || isSubmitted || !isProctoringReady || timeLeft <= 0) return;
+    if (!classId || isSubmitted || !isProctoringReady || !hasTimeLeft) return;
 
     const timerId = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(timerId);
-          finalizeTest(true);
+          finalizeTestRef.current?.(true);
           return 0;
         }
         return prev - 1;
@@ -997,7 +1015,7 @@ const ScholarshipTest = ({ selectedClassId: propClassId, onBackToHome, onBackToR
     }, 1000);
 
     return () => window.clearInterval(timerId);
-  }, [classId, isSubmitted, isProctoringReady, timeLeft, finalizeTest]);
+  }, [classId, isSubmitted, isProctoringReady, hasTimeLeft]);
 
   const handleSelectOption = (optionIndex) => {
     setAnswers((prev) => ({
