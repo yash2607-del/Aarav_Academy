@@ -18,6 +18,63 @@ export const SCHOLARSHIP_CLASSES = [
   { id: '10', label: 'Class 10', durationMinutes: 45, subjects: SCHOLARSHIP_SUBJECTS },
 ];
 
+const CLASS_5_QUESTIONS = [
+  // Section A – Mathematics (1–9)
+  { id: 1, subject: 'Mathematics', question: 'What is the place value of 6 in the number 5,64,821?', options: ['6,000', '60,000', '600', '6,00,000'], correctAnswer: 1 },
+  { id: 2, subject: 'Mathematics', question: 'What is the Roman numeral for 94?', options: ['XCIV', 'CXIV', 'LXXXXIV', 'XCVI'], correctAnswer: 0 },
+  { id: 3, subject: 'Mathematics', question: 'What is the LCM of 12 and 18?', options: ['6', '24', '36', '72'], correctAnswer: 2 },
+  { id: 4, subject: 'Mathematics', question: 'Add the fractions: 1/4 + 2/5 = ?', options: ['3/9', '13/20', '3/20', '7/20'], correctAnswer: 1 },
+  { id: 5, subject: 'Mathematics', question: 'Convert 3.75 metres into centimetres.', options: ['37.5 cm', '375 cm', '3,750 cm', '0.375 cm'], correctAnswer: 1 },
+  { id: 6, subject: 'Mathematics', question: 'What is the perimeter of a rectangle of length 14 cm and breadth 8 cm?', options: ['22 cm', '44 cm', '112 cm', '36 cm'], correctAnswer: 1 },
+  { id: 7, subject: 'Mathematics', question: 'An angle measuring 125° is called a/an:', options: ['Acute angle', 'Right angle', 'Obtuse angle', 'Straight angle'], correctAnswer: 2 },
+  { id: 8, subject: 'Mathematics', question: 'If a car travels 240 km in 4 hours, what is its speed?', options: ['50 km/h', '60 km/h', '80 km/h', '40 km/h'], correctAnswer: 1 },
+  { id: 9, subject: 'Mathematics', question: 'What is 25% of 80?', options: ['15', '20', '25', '40'], correctAnswer: 1 },
+
+  // Section B – Science (10–18)
+  { id: 10, subject: 'Science', question: 'Which part of a plant makes food using sunlight, water, and carbon dioxide?', options: ['Root', 'Stem', 'Leaf', 'Flower'], correctAnswer: 2 },
+  { id: 11, subject: 'Science', question: 'Which organ pumps blood to all parts of the human body?', options: ['Lungs', 'Heart', 'Kidney', 'Stomach'], correctAnswer: 1 },
+  { id: 12, subject: 'Science', question: 'Which vitamin helps in keeping our eyes healthy and prevents night blindness?', options: ['Vitamin A', 'Vitamin B', 'Vitamin C', 'Vitamin D'], correctAnswer: 0 },
+  { id: 13, subject: 'Science', question: 'What is the process of a liquid changing into a gas on heating called?', options: ['Condensation', 'Freezing', 'Evaporation', 'Melting'], correctAnswer: 2 },
+  { id: 14, subject: 'Science', question: 'Which type of rock is formed by the cooling of molten lava?', options: ['Sedimentary rock', 'Igneous rock', 'Metamorphic rock', 'Limestone'], correctAnswer: 1 },
+  { id: 15, subject: 'Science', question: 'Which disease is spread by the bite of a female Anopheles mosquito?', options: ['Typhoid', 'Malaria', 'Cholera', 'Tuberculosis'], correctAnswer: 1 },
+  { id: 16, subject: 'Science', question: 'Which of the following is a renewable source of energy?', options: ['Coal', 'Petroleum', 'Solar energy', 'Natural gas'], correctAnswer: 2 },
+  { id: 17, subject: 'Science', question: 'The longest bone in the human body is the:', options: ['Skull', 'Femur (thigh bone)', 'Rib', 'Spine'], correctAnswer: 1 },
+  { id: 18, subject: 'Science', question: 'A seesaw in a playground is an example of which simple machine?', options: ['Pulley', 'Lever', 'Inclined plane', 'Screw'], correctAnswer: 1 },
+
+  // Section C – English (19–27)
+  { id: 19, subject: 'English', question: 'Choose the correct plural form of "Child":', options: ['Childs', 'Children', 'Childrens', 'Childes'], correctAnswer: 1 },
+  { id: 20, subject: 'English', question: 'Identify the verb in the sentence: "The children played happily in the park."', options: ['children', 'played', 'happily', 'park'], correctAnswer: 1 },
+  { id: 21, subject: 'English', question: 'Fill in the blank with the right article: She wants to buy _____ umbrella.', options: ['a', 'an', 'the', 'no article'], correctAnswer: 1 },
+  { id: 22, subject: 'English', question: 'Choose the synonym (similar meaning) of "Huge":', options: ['Tiny', 'Enormous', 'Weak', 'Short'], correctAnswer: 1 },
+  { id: 23, subject: 'English', question: 'Choose the antonym (opposite meaning) of "Polite":', options: ['Kind', 'Rude', 'Gentle', 'Honest'], correctAnswer: 1 },
+  { id: 24, subject: 'English', question: 'Fill in the blank with the correct preposition: The book is lying _____ the table.', options: ['on', 'into', 'between', 'among'], correctAnswer: 0 },
+  { id: 25, subject: 'English', question: 'Choose the correct tense form: Tomorrow, we _____ visit the science museum.', options: ['visited', 'will', 'are', 'have'], correctAnswer: 1 },
+  { id: 26, subject: 'English', question: 'Choose the correctly spelled word:', options: ['Beautifull', 'Beautiful', 'Beutiful', 'Beautyful'], correctAnswer: 1 },
+  { id: 27, subject: 'English', question: 'Identify the pronoun in the sentence: "Riya gave her notebook to Aman."', options: ['Riya', 'her', 'notebook', 'Aman'], correctAnswer: 1 },
+
+  // Section D – Hindi (28–36)
+  { id: 28, subject: 'Hindi', question: 'किसी व्यक्ति, वस्तु, स्थान या भाव के नाम को क्या कहते हैं?', options: ['सर्वनाम', 'संज्ञा', 'क्रिया', 'विशेषण'], correctAnswer: 1 },
+  { id: 29, subject: 'Hindi', question: '‘सत्य’ शब्द का विलोम शब्द क्या है?', options: ['सच', 'असत्य', 'धर्म', 'न्याय'], correctAnswer: 1 },
+  { id: 30, subject: 'Hindi', question: '‘फूल’ शब्द का पर्यायवाची शब्द कौन-सा है?', options: ['तरु', 'पुष्प', 'नीर', 'गगन'], correctAnswer: 1 },
+  { id: 31, subject: 'Hindi', question: '‘तितली’ शब्द का बहुवचन रूप क्या है?', options: ['तितलिया', 'तितलियाँ', 'तितलों', 'तितली'], correctAnswer: 1 },
+  { id: 32, subject: 'Hindi', question: '‘शेर’ शब्द का स्त्रीलिंग रूप क्या है?', options: ['शेरनी', 'शेरी', 'बाघिन', 'सिंह'], correctAnswer: 0 },
+  { id: 33, subject: 'Hindi', question: '“रोहन ‘मीठा’ आम खा रहा है।” इस वाक्य में ‘मीठा’ शब्द क्या है?', options: ['संज्ञा', 'विशेषण', 'सर्वनाम', 'क्रिया'], correctAnswer: 1 },
+  { id: 34, subject: 'Hindi', question: '‘दाँत खट्टे करना’ मुहावरे का सही अर्थ क्या है?', options: ['खट्टी चीज़ खाना', 'बुरी तरह हरा देना', 'खुश होना', 'मदद करना'], correctAnswer: 1 },
+  { id: 35, subject: 'Hindi', question: 'हिंदी भाषा की लिपि कौन-सी है?', options: ['रोमन', 'देवनागरी', 'गुरुमुखी', 'फारसी'], correctAnswer: 1 },
+  { id: 36, subject: 'Hindi', question: 'निम्नलिखित में से शुद्ध वर्तनी वाला शब्द चुनिए:', options: ['परिक्षा', 'परीक्षा', 'प्रीक्षा', 'परिछा'], correctAnswer: 1 },
+
+  // Section E – Social Science (37–45)
+  { id: 37, subject: 'Social Science', question: 'How many continents are there on the Earth?', options: ['Five', 'Six', 'Seven', 'Eight'], correctAnswer: 2 },
+  { id: 38, subject: 'Social Science', question: 'Which is the largest ocean in the world?', options: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], correctAnswer: 2 },
+  { id: 39, subject: 'Social Science', question: 'The spinning of the Earth on its own axis, which causes day and night, is called:', options: ['Rotation', 'Revolution', 'Orbit', 'Tilt'], correctAnswer: 0 },
+  { id: 40, subject: 'Social Science', question: 'On a map, the top side always points toward which direction?', options: ['South', 'North', 'East', 'West'], correctAnswer: 1 },
+  { id: 41, subject: 'Social Science', question: 'Who is known as the "Father of the Indian Constitution"?', options: ['Mahatma Gandhi', 'Dr. B. R. Ambedkar', 'Jawaharlal Nehru', 'Sardar Patel'], correctAnswer: 1 },
+  { id: 42, subject: 'Social Science', question: 'The Taj Mahal is located in which city?', options: ['Jaipur', 'Agra', 'Delhi', 'Lucknow'], correctAnswer: 1 },
+  { id: 43, subject: 'Social Science', question: 'Which is the largest desert in the world?', options: ['Thar Desert', 'Sahara Desert', 'Gobi Desert', 'Kalahari Desert'], correctAnswer: 1 },
+  { id: 44, subject: 'Social Science', question: 'When does India celebrate Republic Day every year?', options: ['15 August', '26 January', '2 October', '14 November'], correctAnswer: 1 },
+  { id: 45, subject: 'Social Science', question: 'A flat drawing of the whole Earth or a part of it on paper is called a:', options: ['Globe', 'Map', 'Compass', 'Chart'], correctAnswer: 1 },
+];
+
 const CLASS_6_QUESTIONS = [
   // Section A – Mathematics (1–9)
   { id: 1, subject: 'Mathematics', question: 'The smallest prime number is:', options: ['0', '1', '2', '3'], correctAnswer: 2 },
@@ -246,73 +303,19 @@ const CLASS_9_QUESTIONS = [
   { id: 45, subject: 'Social Science', question: 'Which river is known as the Dakshin Ganga?', options: ['Krishna', 'Godavari', 'Narmada', 'Tapi'], correctAnswer: 1 },
 ];
 
-const CLASS_10_QUESTIONS = [
-  // Section A – Mathematics (1–9)
-  { id: 1, subject: 'Mathematics', question: 'The roots of x² - 5x + 6 = 0 are:', options: ['1, 6', '2, 3', '-2, -3', '3, 4'], correctAnswer: 1 },
-  { id: 2, subject: 'Mathematics', question: 'The common difference of the AP 3, 7, 11, 15... is:', options: ['2', '3', '4', '5'], correctAnswer: 2 },
-  { id: 3, subject: 'Mathematics', question: 'The distance between (2, 3) and (5, 7) is:', options: ['3', '4', '5', '6'], correctAnswer: 2 },
-  { id: 4, subject: 'Mathematics', question: 'sin 30° equals:', options: ['0', '1/2', '√3/2', '1'], correctAnswer: 1 },
-  { id: 5, subject: 'Mathematics', question: 'The HCF of 96 and 404 is:', options: ['2', '4', '8', '12'], correctAnswer: 1 },
-  { id: 6, subject: 'Mathematics', question: 'The discriminant of x² - 4x + 4 = 0 is:', options: ['0', '4', '8', '16'], correctAnswer: 0 },
-  { id: 7, subject: 'Mathematics', question: 'The area of a circle with radius 7 cm is:', options: ['44 cm²', '77 cm²', '154 cm²', '308 cm²'], correctAnswer: 2 },
-  { id: 8, subject: 'Mathematics', question: 'If the mean of 5 observations is 12, their total is:', options: ['50', '55', '60', '65'], correctAnswer: 2 },
-  { id: 9, subject: 'Mathematics', question: 'The probability of an impossible event is:', options: ['0', '1', '1/2', '-1'], correctAnswer: 0 },
-
-  // Section B – Science (10–18)
-  { id: 10, subject: 'Science', question: 'Which gas is evolved when a metal reacts with a dilute acid?', options: ['Oxygen', 'Hydrogen', 'Nitrogen', 'Carbon dioxide'], correctAnswer: 1 },
-  { id: 11, subject: 'Science', question: 'The functional group present in ethanol is:', options: ['–COOH', '–CHO', '–OH', '–CO–'], correctAnswer: 2 },
-  { id: 12, subject: 'Science', question: 'The image formed by a convex mirror is always:', options: ['Real and inverted', 'Virtual and erect', 'Real and enlarged', 'Inverted and enlarged'], correctAnswer: 1 },
-  { id: 13, subject: 'Science', question: 'Which hormone regulates blood sugar levels?', options: ['Thyroxine', 'Insulin', 'Adrenaline', 'Estrogen'], correctAnswer: 1 },
-  { id: 14, subject: 'Science', question: 'The SI unit of electric resistance is:', options: ['Volt', 'Ampere', 'Ohm', 'Watt'], correctAnswer: 2 },
-  { id: 15, subject: 'Science', question: 'Which part of the brain maintains body balance?', options: ['Cerebrum', 'Cerebellum', 'Medulla', 'Hypothalamus'], correctAnswer: 1 },
-  { id: 16, subject: 'Science', question: 'The process of conversion of glucose into pyruvate occurs in:', options: ['Nucleus', 'Cytoplasm', 'Mitochondrial matrix only', 'Chloroplast'], correctAnswer: 1 },
-  { id: 17, subject: 'Science', question: 'Which metal is extracted from bauxite?', options: ['Iron', 'Copper', 'Aluminium', 'Zinc'], correctAnswer: 2 },
-  { id: 18, subject: 'Science', question: 'The magnetic field inside a long straight solenoid is approximately:', options: ['Zero everywhere', 'Uniform', 'Circular', 'Random'], correctAnswer: 1 },
-
-  // Section C – English (19–27)
-  { id: 19, subject: 'English', question: 'Choose the correct reported speech: He said, “I will help you.”', options: ['He said that he would help me.', 'He said that I will help you.', 'He says he would help me.', 'He said that he helps me.'], correctAnswer: 0 },
-  { id: 20, subject: 'English', question: 'Choose the synonym of “Diligent”.', options: ['Lazy', 'Hardworking', 'Careless', 'Weak'], correctAnswer: 1 },
-  { id: 21, subject: 'English', question: 'By next year, she _____ here for five years.', options: ['works', 'worked', 'will have been working', 'is working'], correctAnswer: 2 },
-  { id: 22, subject: 'English', question: 'Identify the figure of speech: “The stars danced in the sky.”', options: ['Simile', 'Personification', 'Alliteration', 'Oxymoron'], correctAnswer: 1 },
-  { id: 23, subject: 'English', question: 'The antonym of “Optimistic” is:', options: ['Hopeful', 'Positive', 'Pessimistic', 'Cheerful'], correctAnswer: 2 },
-  { id: 24, subject: 'English', question: 'Choose the correct passive voice: “The police arrested the thief.”', options: ['The thief is arrested by the police.', 'The thief was arrested by the police.', 'The thief has arrested the police.', 'The thief arrested by police.'], correctAnswer: 1 },
-  { id: 25, subject: 'English', question: 'Choose the correct spelling:', options: ['Entrepreneur', 'Entreprenuer', 'Enterpreneur', 'Entreprenur'], correctAnswer: 0 },
-  { id: 26, subject: 'English', question: 'Choose the correct determiner: There is _____ milk left in the jug.', options: ['many', 'few', 'little', 'several'], correctAnswer: 2 },
-  { id: 27, subject: 'English', question: '“To break the ice” means:', options: ['To damage something', 'To start a conversation', 'To become angry', 'To stop working'], correctAnswer: 1 },
-
-  // Section D – Hindi (28–36)
-  { id: 28, subject: 'Hindi', question: '‘निर्भीक’ का विलोम शब्द है:', options: ['साहसी', 'भीरु', 'निडर', 'वीर'], correctAnswer: 1 },
-  { id: 29, subject: 'Hindi', question: '‘जिसका कोई शत्रु न हो’ उसके लिए एक शब्द है:', options: ['अजातशत्रु', 'सर्वज्ञ', 'निरक्षर', 'कृतघ्न'], correctAnswer: 0 },
-  { id: 30, subject: 'Hindi', question: '‘सागर’ का पर्यायवाची शब्द है:', options: ['अनिल', 'वारिधि', 'पावक', 'गगन'], correctAnswer: 1 },
-  { id: 31, subject: 'Hindi', question: '‘महात्मा’ शब्द में कौन-सी संधि है?', options: ['गुण संधि', 'दीर्घ संधि', 'वृद्धि संधि', 'यण संधि'], correctAnswer: 1 },
-  { id: 32, subject: 'Hindi', question: '‘दूध का दूध और पानी का पानी करना’ मुहावरे का अर्थ है:', options: ['मिलावट करना', 'निष्पक्ष न्याय करना', 'बहस करना', 'विवाद बढ़ाना'], correctAnswer: 1 },
-  { id: 33, subject: 'Hindi', question: '‘जिसे पढ़ा न जा सके’ उसके लिए एक शब्द है:', options: ['पठनीय', 'अपठनीय', 'लेखनीय', 'दर्शनीय'], correctAnswer: 1 },
-  { id: 34, subject: 'Hindi', question: '‘अनुशासन’ शब्द में उपसर्ग है:', options: ['अनु', 'शासन', 'अन', 'शास'], correctAnswer: 0 },
-  { id: 35, subject: 'Hindi', question: '‘वह बहुत तेज दौड़ता है।’ वाक्य में ‘बहुत’ शब्द क्या है?', options: ['संज्ञा', 'सर्वनाम', 'परिमाणवाचक क्रिया-विशेषण', 'विशेषण'], correctAnswer: 2 },
-  { id: 36, subject: 'Hindi', question: 'शुद्ध वर्तनी वाला शब्द चुनिए:', options: ['प्रतियोगीता', 'प्रतियोगिता', 'प्रत्योगिता', 'प्रतियौगिता'], correctAnswer: 1 },
-
-  // Section E – Social Science (37–45)
-  { id: 37, subject: 'Social Science', question: 'The Non-Cooperation Movement was launched in:', options: ['1915', '1920', '1930', '1942'], correctAnswer: 1 },
-  { id: 38, subject: 'Social Science', question: 'Which sector is also called the service sector?', options: ['Primary', 'Secondary', 'Tertiary', 'Agricultural'], correctAnswer: 2 },
-  { id: 39, subject: 'Social Science', question: 'The power to interpret the Constitution primarily belongs to:', options: ['Executive', 'Judiciary', 'Legislature', 'Election Commission'], correctAnswer: 1 },
-  { id: 40, subject: 'Social Science', question: 'Which crop is mainly grown in the Kharif season?', options: ['Wheat', 'Gram', 'Rice', 'Mustard'], correctAnswer: 2 },
-  { id: 41, subject: 'Social Science', question: 'Which organisation regulates international trade rules?', options: ['WHO', 'WTO', 'UNESCO', 'UNICEF'], correctAnswer: 1 },
-  { id: 42, subject: 'Social Science', question: 'The Civil Disobedience Movement began with:', options: ['Champaran Satyagraha', 'Dandi March', 'Quit India Movement', 'Swadeshi Movement'], correctAnswer: 1 },
-  { id: 43, subject: 'Social Science', question: 'Which is an example of a formal source of credit in India?', options: ['Moneylender', 'Trader', 'Commercial bank', 'Employer'], correctAnswer: 2 },
-  { id: 44, subject: 'Social Science', question: 'The main objective of federalism is:', options: ['Concentration of power', 'Division of power between levels of government', 'Removal of elections', 'Elimination of local government'], correctAnswer: 1 },
-  { id: 45, subject: 'Social Science', question: 'Which of the following is a non-conventional source of energy?', options: ['Coal', 'Petroleum', 'Solar energy', 'Natural gas'], correctAnswer: 2 },
-];
-
+// Scholarship test is for admission into the next class (Session 2027),
+// so each target class is tested on the previous class's syllabus:
+// Class 6 -> Class 5 paper | Class 7 -> Class 6 paper | Class 8 -> Class 7 paper | Class 9 -> Class 8 paper | Class 10 -> Class 9 paper
 export const SCHOLARSHIP_QUESTIONS = {
-  '6': CLASS_6_QUESTIONS,
-  '7': CLASS_7_QUESTIONS,
-  '8': CLASS_8_QUESTIONS,
-  '9': CLASS_9_QUESTIONS,
-  '10': CLASS_10_QUESTIONS,
+  '6': CLASS_5_QUESTIONS,
+  '7': CLASS_6_QUESTIONS,
+  '8': CLASS_7_QUESTIONS,
+  '9': CLASS_8_QUESTIONS,
+  '10': CLASS_9_QUESTIONS,
 };
 
 export const getClassInfo = (classId) =>
   SCHOLARSHIP_CLASSES.find((cls) => cls.id === classId) || SCHOLARSHIP_CLASSES[0];
 
 export const getQuestionsForClass = (classId) =>
-  SCHOLARSHIP_QUESTIONS[classId] || CLASS_6_QUESTIONS;
+  SCHOLARSHIP_QUESTIONS[classId] || CLASS_5_QUESTIONS;
